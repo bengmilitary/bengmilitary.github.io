@@ -4,61 +4,95 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BENG MILITARY — Военно-тактический сервер Minecraft Forge 1.20.1</title>
+    <meta name="description" content="Официальный сайт сервера BENG MILITARY (Minecraft Forge 1.20.1). Захват городов и посёлков, экипажи бронетехники и авиации, дерево прокачки и система ранений.">
     <style>
         :root {
-            --bg: #070b09;
-            --card: #0e1612;
-            --border: #1d3527;
+            --bg: #050907;
+            --card: rgba(12, 20, 16, 0.9);
+            --border: #1e3a29;
             --green: #22c55e;
-            --green-glow: rgba(34, 197, 94, 0.28);
+            --green-glow: rgba(34, 197, 94, 0.4);
             --text: #e2e8f0;
             --muted: #94a3b8;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: radial-gradient(circle at top, #11291b 0%, var(--bg) 60%);
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(34, 197, 94, 0.16) 0%, transparent 55%),
+                linear-gradient(rgba(34, 197, 94, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34, 197, 94, 0.06) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
             color: var(--text);
             line-height: 1.6;
-            padding-bottom: 50px;
+            padding-bottom: 60px;
+            overflow-x: hidden;
+            animation: gridMove 14s linear infinite;
+        }
+        /* Бегущая радарная линия сканирования по экрану */
+        .radar-beam {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.65), transparent);
+            box-shadow: 0 0 18px rgba(34, 197, 94, 0.5);
+            pointer-events: none;
+            z-index: 999;
+            animation: scanDown 6s linear infinite;
         }
         .container { max-width: 960px; margin: 0 auto; padding: 0 18px; }
         header {
             text-align: center;
-            padding: 55px 15px 40px;
+            padding: 65px 15px 45px;
             border-bottom: 1px solid var(--border);
+            position: relative;
         }
         .badge {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             background: rgba(34, 197, 94, 0.12);
             border: 1px solid var(--green);
             color: var(--green);
             font-size: 12px;
             font-weight: 700;
             letter-spacing: 1.5px;
-            padding: 4px 12px;
+            padding: 5px 14px;
             border-radius: 999px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
             text-transform: uppercase;
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+        .pulse-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+            animation: radarPulse 1.4s infinite;
         }
         h1 {
-            font-size: clamp(32px, 6vw, 54px);
+            font-size: clamp(36px, 6.5vw, 60px);
             font-weight: 900;
             color: var(--green);
-            text-shadow: 0 0 26px var(--green-glow);
-            letter-spacing: 2px;
-            margin-bottom: 12px;
+            letter-spacing: 3px;
+            margin-bottom: 14px;
+            animation: titleBreathe 2.8s ease-in-out infinite alternate;
         }
         .subtitle {
             color: var(--muted);
             font-size: 16px;
             max-width: 630px;
-            margin: 0 auto 28px;
+            margin: 0 auto 30px;
         }
         .actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 14px;
             justify-content: center;
         }
         .btn {
@@ -66,31 +100,52 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 14px 24px;
+            padding: 15px 28px;
             border-radius: 10px;
-            font-weight: 700;
+            font-weight: 800;
             font-size: 15px;
             text-decoration: none;
             cursor: pointer;
             border: none;
-            transition: transform 0.15s;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s, border-color 0.25s;
         }
+        .btn:hover { transform: translateY(-3px) scale(1.02); }
         .btn:active { transform: scale(0.97); }
         .btn-primary {
             background: var(--green);
-            color: #051109;
-            box-shadow: 0 0 20px var(--green-glow);
+            color: #041008;
+            animation: btnPulse 2.2s infinite;
+        }
+        .btn-primary::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+            transform: skewX(-20deg);
+            animation: shineSweep 2.8s infinite;
         }
         .btn-secondary {
             background: var(--card);
             color: var(--text);
             border: 1px solid var(--border);
         }
+        .btn-secondary:hover {
+            border-color: var(--green);
+            box-shadow: 0 0 22px rgba(34, 197, 94, 0.25);
+        }
         .section-title {
             font-size: 22px;
             font-weight: 800;
             color: var(--green);
-            margin: 38px 0 16px;
+            margin: 42px 0 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
         .grid {
             display: grid;
@@ -101,7 +156,20 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 20px;
+            padding: 22px;
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            transform: translateY(26px) scale(0.97);
+            animation: cardEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.25s; }
+        .card:nth-child(3) { animation-delay: 0.4s; }
+        .card:hover {
+            transform: translateY(-6px) scale(1.015);
+            border-color: var(--green);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(34, 197, 94, 0.22);
         }
         .card h3 { color: #ffffff; font-size: 17px; margin-bottom: 8px; }
         .card p { color: var(--muted); font-size: 14px; }
@@ -117,10 +185,15 @@
         }
         .rules-list { list-style: none; }
         .rules-list li {
-            padding: 10px 0;
+            padding: 11px 0;
             border-bottom: 1px solid var(--border);
             font-size: 14px;
             color: var(--muted);
+            transition: padding-left 0.22s ease, color 0.22s ease;
+        }
+        .rules-list li:hover {
+            padding-left: 8px;
+            color: #ffffff;
         }
         .rules-list li:last-child { border-bottom: none; }
         .rules-list strong { color: #ffffff; }
@@ -134,24 +207,63 @@
         }
         footer {
             text-align: center;
-            margin-top: 50px;
+            margin-top: 55px;
             color: var(--muted);
             font-size: 13px;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0, 0 0, 0 0; }
+            100% { background-position: 0 0, 0 40px, 40px 0; }
+        }
+        @keyframes scanDown {
+            0% { top: -5px; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100vh; opacity: 0; }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes titleBreathe {
+            0% { transform: scale(1); text-shadow: 0 0 18px rgba(34, 197, 94, 0.3); }
+            100% { transform: scale(1.02); text-shadow: 0 0 38px rgba(34, 197, 94, 0.75); }
+        }
+        @keyframes btnPulse {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+            70% { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        @keyframes radarPulse {
+            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.85); }
+            70% { transform: scale(1.15); box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        @keyframes shineSweep {
+            0% { left: -100%; }
+            45% { left: 150%; }
+            100% { left: 150%; }
+        }
+        @keyframes cardEnter {
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
     </style>
 </head>
 <body>
 
+<div class="radar-beam"></div>
+
 <header>
     <div class="container">
-        <div class="badge">Minecraft Forge 1.20.1 • Тактический сервер</div>
+        <div class="badge"><span class="pulse-dot"></span> Minecraft Forge 1.20.1 • Тактический сервер</div>
         <h1>BENG MILITARY</h1>
         <p class="subtitle">
             Командные сражения за города и посёлки, слаженные экипажи бронетехники и авиации, система ранений и дерево прокачки вооружения.
         </p>
         <div class="actions">
-            <a href="#install" class="btn btn-primary">⬇ СКАЧАТЬ УСТАНОВЩИК</a>
-            <button class="btn btn-secondary" onclick="copyIP()">📋 IP: <span id="ip-text">n1.pg19.su:25739</span></button>
+            <a href="https://github.com" class="btn btn-primary">⬇ СКАЧАТЬ УСТАНОВЩИК</a>
+            <button class="btn btn-secondary" id="copy-btn" onclick="copyIP()">📋 IP: <span id="ip-text">n1.pg19.su:25739</span></button>
         </div>
     </div>
 </header>
@@ -215,8 +327,12 @@
 <script>
     function copyIP() {
         const ip = document.getElementById("ip-text").innerText;
+        const btn = document.getElementById("copy-btn");
         navigator.clipboard.writeText(ip).then(() => {
-            alert("IP сервера скопирован: " + ip);
+            btn.innerHTML = "✅ Скопировано: <span id='ip-text'>" + ip + "</span>";
+            setTimeout(() => {
+                btn.innerHTML = "📋 IP: <span id='ip-text'>" + ip + "</span>";
+            }, 2200);
         });
     }
 </script>
