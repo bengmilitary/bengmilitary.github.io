@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BENG MILITARY — Военно-тактический сервер Minecraft Forge 1.20.1</title>
+    <style>
+        :root {
+            --bg: #070b09;
+            --card: #0e1612;
+            --border: #1d3527;
+            --green: #22c55e;
+            --green-glow: rgba(34, 197, 94, 0.28);
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top, #11291b 0%, var(--bg) 60%);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 50px;
+        }
+        .container { max-width: 960px; margin: 0 auto; padding: 0 18px; }
+        header {
+            text-align: center;
+            padding: 55px 15px 40px;
+            border-bottom: 1px solid var(--border);
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid var(--green);
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+        h1 {
+            font-size: clamp(32px, 6vw, 54px);
+            font-weight: 900;
+            color: var(--green);
+            text-shadow: 0 0 26px var(--green-glow);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        .subtitle {
+            color: var(--muted);
+            font-size: 16px;
+            max-width: 630px;
+            margin: 0 auto 28px;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.15s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary {
+            background: var(--green);
+            color: #051109;
+            box-shadow: 0 0 20px var(--green-glow);
+        }
+        .btn-secondary {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--green);
+            margin: 38px 0 16px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .card h3 { color: #ffffff; font-size: 17px; margin-bottom: 8px; }
+        .card p { color: var(--muted); font-size: 14px; }
+        .role-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--green);
+            margin-bottom: 8px;
+        }
+        .rules-list { list-style: none; }
+        .rules-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .rules-list li:last-child { border-bottom: none; }
+        .rules-list strong { color: #ffffff; }
+        .code-inline {
+            background: #15261c;
+            color: var(--green);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-weight: 700;
+        }
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="badge">Minecraft Forge 1.20.1 • Тактический сервер</div>
+        <h1>BENG MILITARY</h1>
+        <p class="subtitle">
+            Командные сражения за города и посёлки, слаженные экипажи бронетехники и авиации, система ранений и дерево прокачки вооружения.
+        </p>
+        <div class="actions">
+            <a href="#install" class="btn btn-primary">⬇ СКАЧАТЬ УСТАНОВЩИК</a>
+            <button class="btn btn-secondary" onclick="copyIP()">📋 IP: <span id="ip-text">n1.pg19.su:25739</span></button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <h2 class="section-title">⚔️ Особенности сервера</h2>
+    <div class="grid">
+        <div class="card">
+            <div class="role-tag">ТЕРРИТОРИИ</div>
+            <h3>Захват городов и посёлков</h3>
+            <p>Сражайтесь за ключевые населённые пункты на тактической карте <span class="code-inline">[M]</span>. Удержание секторов сжигает очки подкреплений противника.</p>
+        </div>
+        <div class="card">
+            <div class="role-tag">ПРОГРЕССИЯ</div>
+            <h3>Дерево прокачки за звёзды</h3>
+            <p>Зарабатывайте звёзды за участие в сражениях и открывайте новую технику и вооружение в тактическом меню <span class="code-inline">[B]</span>.</p>
+        </div>
+        <div class="card">
+            <div class="role-tag">МЕДИЦИНА</div>
+            <h3>Система ранений и эвакуации</h3>
+            <p>При смертельном уроне боец падает в тяжёлое ранение — союзники могут оттащить его в укрытие (ПКМ) и поднять на ноги (Shift).</p>
+        </div>
+    </div>
+
+    <h2 class="section-title">🎖️ Воинские должности и экипажи</h2>
+    <div class="grid">
+        <div class="card">
+            <div class="role-tag">ПЕХОТА И СПЕЦНАЗ</div>
+            <h3>Штурмовик / Водитель / МОГ</h3>
+            <p>Штурмовики доступны без ограничений. Водители доставляют десант, а мобильная огневая группа (МОГ) действует экипажем с раздельным снаряжением.</p>
+        </div>
+        <div class="card">
+            <div class="role-tag">БРОНЕТЕХНИКА</div>
+            <h3>Танкист (Экипаж)</h3>
+            <p>Командир-мехвод и наводчик получают индивидуальные комплекты и ветку прокачки от базовых машин до современных ОБТ.</p>
+        </div>
+        <div class="card">
+            <div class="role-tag">АВИАЦИЯ И ДРОНЫ</div>
+            <h3>Пилоты и Операторы БПЛА / FPV</h3>
+            <p>Ударные и транспортные вертолёты, истребители, воздушная разведка и точечные удары FPV-дронами.</p>
+        </div>
+    </div>
+
+    <h2 class="section-title" id="install">🚀 Как начать играть</h2>
+    <div class="card">
+        <ul class="rules-list">
+            <li><strong>1. Установите Forge 1.20.1</strong> в вашем лаунчере игры.</li>
+            <li><strong>2. Запустите BengInstaller:</strong> он автоматически установит все моды сборки и добавит сервер <span class="code-inline">n1.pg19.su:25739</span> в список серверов.</li>
+            <li><strong>3. Правила чата в бою:</strong> обычное сообщение видят <strong>только союзники</strong>; чтобы написать в <strong>общий чат</strong> — начните сообщение со знака <span class="code-inline">!</span>.</li>
+            <li><strong>4. Горячие клавиши:</strong> <span class="code-inline">[B]</span> — Тактическое меню и прокачка, <span class="code-inline">[M]</span> — Карта местности.</li>
+        </ul>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        BENG MILITARY © 2026 • Официальный сервер: n1.pg19.su:25739
+    </div>
+</footer>
+
+<script>
+    function copyIP() {
+        const ip = document.getElementById("ip-text").innerText;
+        navigator.clipboard.writeText(ip).then(() => {
+            alert("IP сервера скопирован: " + ip);
+        });
+    }
+</script>
+
+</body>
+</html>
