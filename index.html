@@ -6,30 +6,32 @@
     <title>BENG MILITARY — Сервер Minecraft 1.20.1</title>
     <style>
         :root {
-            --bg: #090c0a;
-            --surface: #0f1411;
-            --surface-2: #141b17;
-            --border: #233028;
+            --bg: #080b09;
+            --surface: #0e1411;
+            --surface-2: #141c17;
+            --border: #223027;
             --accent: #22c55e;
+            --accent-hover: #4ade80;
             --text: #dce4df;
-            --muted: #7c8b82;
+            --muted: #829188;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
         body {
             background-color: var(--bg);
             color: var(--text);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             line-height: 1.55;
-            background-image: radial-gradient(#18241d 1px, transparent 1px);
+            background-image: radial-gradient(#17241c 1px, transparent 1px);
             background-size: 24px 24px;
         }
         .mono {
             font-family: 'Consolas', 'Courier New', monospace;
         }
         .topbar {
-            background: #060807;
+            background: #050706;
             border-bottom: 1px solid var(--border);
-            padding: 8px 20px;
+            padding: 9px 20px;
             font-size: 12px;
             color: var(--muted);
             display: flex;
@@ -53,20 +55,32 @@
             display: inline-block;
             animation: blink 1.2s steps(2, start) infinite;
         }
+        .nav-links {
+            display: flex;
+            gap: 18px;
+        }
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+        .nav-links a:hover {
+            color: var(--accent);
+        }
         .wrap {
-            max-width: 1040px;
+            max-width: 1060px;
             margin: 0 auto;
             padding: 0 20px;
         }
         .hero {
-            padding: 60px 0 48px;
+            padding: 64px 0 52px;
             border-bottom: 1px solid var(--border);
             display: grid;
-            grid-template-columns: 1.4fr 1fr;
-            gap: 32px;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 36px;
             align-items: center;
         }
-        @media (max-width: 780px) {
+        @media (max-width: 800px) {
             .hero { grid-template-columns: 1fr; padding: 40px 0; }
         }
         .sector-code {
@@ -76,7 +90,7 @@
             margin-bottom: 10px;
         }
         h1 {
-            font-size: clamp(36px, 5vw, 56px);
+            font-size: clamp(38px, 5.5vw, 60px);
             font-weight: 900;
             letter-spacing: 1.5px;
             line-height: 1.05;
@@ -89,8 +103,8 @@
         .lead {
             color: var(--muted);
             font-size: 15px;
-            margin-bottom: 26px;
-            max-width: 520px;
+            margin-bottom: 28px;
+            max-width: 530px;
         }
         .btn-row {
             display: flex;
@@ -98,7 +112,7 @@
             gap: 12px;
         }
         .btn {
-            padding: 13px 22px;
+            padding: 13px 24px;
             font-size: 14px;
             font-weight: 700;
             text-transform: uppercase;
@@ -106,15 +120,16 @@
             cursor: pointer;
             text-decoration: none;
             border: 1px solid var(--accent);
-            transition: background 0.15s, color 0.15s;
+            transition: background 0.15s, color 0.15s, transform 0.15s;
             clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
         }
+        .btn:active { transform: scale(0.98); }
         .btn-fill {
             background: var(--accent);
             color: #050a07;
         }
         .btn-fill:hover {
-            background: #4ade80;
+            background: var(--accent-hover);
         }
         .btn-outline {
             background: var(--surface);
@@ -127,7 +142,7 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-left: 3px solid var(--accent);
-            padding: 20px;
+            padding: 22px;
         }
         .intel-header {
             font-size: 12px;
@@ -141,16 +156,17 @@
         .intel-row {
             display: flex;
             justify-content: space-between;
+            gap: 12px;
             font-size: 13px;
-            padding: 6px 0;
+            padding: 7px 0;
             border-bottom: 1px dashed #1b2620;
         }
         .intel-row:last-child { border-bottom: none; }
         .intel-row span:first-child { color: var(--muted); }
-        .intel-row span:last-child { color: #fff; font-weight: 600; }
+        .intel-row span:last-child { color: #fff; font-weight: 600; text-align: right; }
 
         section {
-            padding: 44px 0;
+            padding: 48px 0;
             border-bottom: 1px solid var(--border);
         }
         .sec-head {
@@ -182,7 +198,7 @@
         .mech-item {
             background: var(--surface);
             border: 1px solid var(--border);
-            padding: 20px;
+            padding: 22px;
             transition: border-color 0.2s, transform 0.2s;
         }
         .mech-item:hover {
@@ -190,9 +206,9 @@
             transform: translateY(-2px);
         }
         .mech-item h3 {
-            font-size: 15px;
+            font-size: 16px;
             color: #ffffff;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
         .mech-item p {
             font-size: 14px;
@@ -200,8 +216,8 @@
         }
         .keycap {
             display: inline-block;
-            background: #1a241e;
-            border: 1px solid #2f4237;
+            background: #19241d;
+            border: 1px solid #2e4236;
             color: var(--accent);
             padding: 1px 6px;
             font-size: 12px;
@@ -217,7 +233,7 @@
         }
         .roles-table th {
             text-align: left;
-            padding: 12px 16px;
+            padding: 13px 16px;
             background: var(--surface-2);
             color: var(--accent);
             font-size: 12px;
@@ -226,7 +242,7 @@
             border-bottom: 1px solid var(--border);
         }
         .roles-table td {
-            padding: 12px 16px;
+            padding: 13px 16px;
             border-bottom: 1px solid #18221c;
             color: var(--muted);
         }
@@ -240,10 +256,78 @@
         }
         .tag-crew {
             font-size: 11px;
-            padding: 2px 6px;
+            padding: 2px 7px;
             background: rgba(34, 197, 94, 0.12);
             color: var(--accent);
             border: 1px solid rgba(34, 197, 94, 0.3);
+            white-space: nowrap;
+        }
+
+        /* Шпаргалка по клавишам и командам */
+        .binds-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        @media (max-width: 780px) {
+            .binds-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 500px) {
+            .binds-grid { grid-template-columns: 1fr; }
+        }
+        .bind-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .bind-card span {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* FAQ */
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        details {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 15px 18px;
+        }
+        details[open] {
+            border-color: var(--accent);
+        }
+        summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 14px;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        summary::after {
+            content: "+";
+            color: var(--accent);
+            font-family: 'Consolas', monospace;
+            font-size: 18px;
+        }
+        details[open] summary::after {
+            content: "-";
+        }
+        details p {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--muted);
+            border-top: 1px solid #19241d;
+            padding-top: 10px;
         }
 
         .steps {
@@ -260,7 +344,7 @@
         .step {
             background: var(--surface);
             border: 1px solid var(--border);
-            padding: 16px;
+            padding: 18px;
         }
         .step-num {
             font-size: 20px;
@@ -272,7 +356,7 @@
             font-weight: 700;
             color: #fff;
             font-size: 14px;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
         }
         .step-desc {
             font-size: 13px;
@@ -280,7 +364,7 @@
         }
 
         footer {
-            padding: 28px 0;
+            padding: 30px 0;
             text-align: center;
             font-size: 12px;
             color: var(--muted);
@@ -294,13 +378,19 @@
 
 <div class="topbar mono">
     <div><span class="status-live">ОТКРЫТИЕ ХОСТА — 25 ДЕКАБРЯ</span></div>
-    <div>FORGE 1.20.1 // СЕРВЕР ДЛЯ СВОИХ</div>
+    <div class="nav-links">
+        <a href="#mech">МЕХАНИКИ</a>
+        <a href="#roles">КЛАССЫ</a>
+        <a href="#controls">УПРАВЛЕНИЕ</a>
+        <a href="#faq">ВОПРОСЫ</a>
+        <a href="#how">КАК ЗАЙТИ</a>
+    </div>
 </div>
 
 <div class="wrap">
     <div class="hero">
         <div>
-            <div class="sector-code mono">MINECRAFT 1.20.1 // ПУШКИ, ТЕХНИКА, ДРОНЫ</div>
+            <div class="sector-code mono">MINECRAFT FORGE 1.20.1 // ТЕХНИКА, ПУШКИ, ДРОНЫ</div>
             <h1>BENG <span>MILITARY</span></h1>
             <p class="lead">
                 Наш сервер на самописном движке: делимся на Красных и Синих, захватываем города и посёлки, катаем экипажами на танках и вертолётах. Никакого доната.
@@ -314,15 +404,15 @@
         <div class="intel-box mono">
             <div class="intel-header">
                 <span>ЧТО ПО СЕРВЕРУ</span>
-                <span>2.0</span>
+                <span>VER 2.0</span>
             </div>
             <div class="intel-row">
-                <span>АЙПИ</span>
+                <span>АДРЕС</span>
                 <span>n1.pg19.su:25739</span>
             </div>
             <div class="intel-row">
                 <span>МОДЫ</span>
-                <span>SuperbWarfare, TaCZ, MCSP</span>
+                <span>SuperbWarfare, TaCZ, MCSP, AshVehicle</span>
             </div>
             <div class="intel-row">
                 <span>КАРТА</span>
@@ -339,7 +429,7 @@
         </div>
     </div>
 
-    <section>
+    <section id="mech">
         <div class="sec-head">
             <span class="sec-num mono">01 //</span>
             <h2>Как тут всё устроено</h2>
@@ -351,7 +441,7 @@
             </div>
             <div class="mech-item">
                 <h3>Экипажи и свои киты</h3>
-                <p>На танк, вертолёт или МОГ нужен полный экипаж — в одиночку не выедешь. У каждого номера в экипаже свой набор снаряжения: мехвод спавнит машину, наводчик/стрелок получает своё.</p>
+                <p>На танк, вертолёт или МОГ нужен полный экипаж — в одиночку не выедешь. У каждого номера в экипаже свой набор снаряжения: мехвод спавнит технику из паков, наводчик/стрелок получает своё.</p>
             </div>
             <div class="mech-item">
                 <h3>Прокачка за бои</h3>
@@ -364,7 +454,7 @@
         </div>
     </section>
 
-    <section>
+    <section id="roles">
         <div class="sec-head">
             <span class="sec-num mono">02 //</span>
             <h2>Классы в бою</h2>
@@ -396,7 +486,7 @@
                 <tr>
                     <td>Танкист</td>
                     <td><span class="tag-crew mono">ЭКИПАЖ</span></td>
-                    <td>Танки и БМП. Качается от базовой техники до топов.</td>
+                    <td>Танки и БМП из SuperbWarfare, MCSP и AshVehicle. Качается от базовых машин до топов.</td>
                 </tr>
                 <tr>
                     <td>Вертолёт / Самолёт</td>
@@ -412,9 +502,67 @@
         </table>
     </section>
 
-    <section id="how">
+    <section id="controls">
         <div class="sec-head">
             <span class="sec-num mono">03 //</span>
+            <h2>Клавиши и команды</h2>
+        </div>
+        <div class="binds-grid">
+            <div class="bind-card">
+                <span>Меню, K/D, классы и ветки</span>
+                <span class="keycap">B</span>
+            </div>
+            <div class="bind-card">
+                <span>Большая карта с городами</span>
+                <span class="keycap">M</span>
+            </div>
+            <div class="bind-card">
+                <span>Тащить / поднять раненого</span>
+                <span class="keycap">ПКМ / Shift</span>
+            </div>
+            <div class="bind-card">
+                <span>Написать в общий чат</span>
+                <span class="keycap">!текст</span>
+            </div>
+            <div class="bind-card">
+                <span>Голосовать за старт боя</span>
+                <span class="keycap">/beng vote</span>
+            </div>
+            <div class="bind-card">
+                <span>Сводка по захвату точек</span>
+                <span class="keycap">/beng status</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq">
+        <div class="sec-head">
+            <span class="sec-num mono">04 //</span>
+            <h2>Частые вопросы</h2>
+        </div>
+        <div class="faq-list">
+            <details>
+                <summary>Нужна ли лицензия Minecraft, чтобы зайти?</summary>
+                <p>Нет, зайти можно с любого лаунчера (Legacy Launcher, TLauncher, Prism или официальный). Главное — поставить версию Forge 1.20.1 и прогнать наш установщик.</p>
+            </details>
+            <details>
+                <summary>У меня 8 ГБ оперативки, не будет вылетать?</summary>
+                <p>В сборке стоят моды на оптимизацию, но перед входом в игру лучше закрыть браузер и Discord в фоне, а в настройках лаунчера выделить 4.5–5 ГБ ОЗУ.</p>
+            </details>
+            <details>
+                <summary>Почему мне не выдали вещи, когда я выбрал танкиста или МОГ?</summary>
+                <p>Для этих классов нужен полный экипаж (обычно 2 человека). Как только второй игрок из твоей команды выберет этот же класс, снаряжение и техника сразу выдадутся обоим.</p>
+            </details>
+            <details>
+                <summary>Как поменять класс или ветку во время уже начавшегося боя?</summary>
+                <p>Смена класса во время матча работает только на спавне своей базы — вернись на базу, нажми [B] и выбери нужную должность.</p>
+            </details>
+        </div>
+    </section>
+
+    <section id="how">
+        <div class="sec-head">
+            <span class="sec-num mono">05 //</span>
             <h2>Как залететь на сервер</h2>
         </div>
         <div class="steps">
@@ -431,7 +579,7 @@
             <div class="step">
                 <div class="step-num mono">03</div>
                 <div class="step-title">Зайди и выбери сторону</div>
-                <div class="step-desc">При входе выскочит меню: жми Красных или Синих и бери класс.</div>
+                <div class="step-desc">При входе выбери Красных или Синих и возьми нужный класс.</div>
             </div>
             <div class="step">
                 <div class="step-num mono">04</div>
