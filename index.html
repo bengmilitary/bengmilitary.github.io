@@ -1,4 +1,398 @@
-<body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BENG MILITARY — Зимний запуск 26.12</title>
+    <style>
+        :root {
+            --bg: #070b0a;
+            --panel: #0c1311;
+            --panel-2: #111b18;
+            --line: #1e2e29;
+            --line-bright: #2e4941;
+            --green: #22c55e;
+            --green-soft: rgba(34, 197, 94, 0.12);
+            --ice: #bae6fd;
+            --gold: #fbbf24;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --text: #e7efec;
+            --muted: #82948e;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.58;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(34, 197, 94, 0.14), transparent 50%),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 28px),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 28px);
+            overflow-x: hidden;
+        }
+        .mono { font-family: 'Consolas', 'Courier New', monospace; }
+
+        #snow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        /* Верхняя полоса */
+        .top-strip {
+            background: #050807;
+            border-bottom: 1px solid var(--line);
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--muted);
+            position: relative;
+            z-index: 50;
+        }
+        .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            margin-right: 6px;
+            animation: blink 1.4s infinite;
+        }
+        .snow-btn {
+            background: var(--panel-2);
+            border: 1px solid var(--line-bright);
+            color: var(--ice);
+            padding: 3px 10px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* Декоративная гирлянда и хвойные ветки (SVG) */
+        .garland-bar {
+            width: 100%;
+            height: 26px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            border-bottom: 1px solid rgba(186, 230, 253, 0.1);
+            background: linear-gradient(180deg, rgba(34, 197, 94, 0.06), transparent);
+            position: relative;
+            z-index: 40;
+        }
+        .lamp {
+            width: 8px;
+            height: 12px;
+            border-radius: 4px 4px 6px 6px;
+            margin-top: 4px;
+            animation: glowLamp 1.8s infinite alternate;
+        }
+        .lamp:nth-child(4n+1) { background: #22c55e; box-shadow: 0 2px 10px #22c55e; animation-delay: 0s; }
+        .lamp:nth-child(4n+2) { background: #38bdf8; box-shadow: 0 2px 10px #38bdf8; animation-delay: 0.5s; }
+        .lamp:nth-child(4n+3) { background: #fbbf24; box-shadow: 0 2px 10px #fbbf24; animation-delay: 1.0s; }
+        .lamp:nth-child(4n+4) { background: #ef4444; box-shadow: 0 2px 10px #ef4444; animation-delay: 1.5s; }
+
+        .pine-corner {
+            position: fixed;
+            top: 34px;
+            width: 170px;
+            height: 170px;
+            pointer-events: none;
+            z-index: 30;
+            opacity: 0.85;
+        }
+        .pine-left { left: -10px; }
+        .pine-right { right: -10px; transform: scaleX(-1); }
+        @media (max-width: 760px) {
+            .pine-corner { width: 105px; height: 105px; opacity: 0.6; }
+        }
+
+        .container {
+            max-width: 1020px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+            position: relative;
+            z-index: 20;
+        }
+
+        /* Главный блок */
+        .hero-box {
+            margin-top: 34px;
+            background: var(--panel);
+            border: 1px solid var(--line-bright);
+            border-top: 3px solid var(--ice);
+            padding: 34px;
+            display: grid;
+            grid-template-columns: 1.3fr 0.9fr;
+            gap: 32px;
+            align-items: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+        @media (max-width: 800px) {
+            .hero-box { grid-template-columns: 1fr; padding: 24px; }
+        }
+        .season-pill {
+            display: inline-block;
+            font-size: 11px;
+            color: var(--gold);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            background: rgba(251, 191, 36, 0.08);
+            padding: 3px 10px;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+        h1 {
+            font-size: clamp(34px, 5.5vw, 56px);
+            font-weight: 900;
+            line-height: 1.04;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+        h1 span { color: var(--green); }
+        .hero-text {
+            color: var(--muted);
+            font-size: 14.5px;
+            margin-bottom: 22px;
+        }
+        .hero-text strong { color: var(--text); }
+
+        .timer-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .t-cell {
+            background: #070b0a;
+            border: 1px solid var(--line-bright);
+            padding: 8px 13px;
+            min-width: 64px;
+            text-align: center;
+        }
+        .t-cell b {
+            display: block;
+            font-size: 20px;
+            color: var(--green);
+        }
+        .t-cell small {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 13px 22px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid var(--green);
+            transition: 0.15s;
+        }
+        .btn-green {
+            background: var(--green);
+            color: #040a06;
+        }
+        .btn-green:hover { background: #4ade80; }
+        .btn-dark {
+            background: #080d0b;
+            color: var(--green);
+        }
+        .btn-dark:hover { background: var(--green-soft); }
+
+        /* Правый блок характеристик */
+        .spec-card {
+            background: #080c0b;
+            border: 1px solid var(--line);
+            border-left: 3px solid var(--green);
+            padding: 20px;
+            font-size: 13px;
+        }
+        .spec-title {
+            color: var(--ice);
+            font-size: 12px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .spec-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #182521;
+            gap: 10px;
+        }
+        .spec-line:last-child { border-bottom: none; }
+        .spec-line span:first-child { color: var(--muted); }
+        .spec-line span:last-child { color: #fff; font-weight: 600; text-align: right; }
+
+        /* Интерактивный тактический планшет (вкладки) */
+        .tablet {
+            margin-top: 28px;
+            background: var(--panel);
+            border: 1px solid var(--line-bright);
+        }
+        .tablet-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background: #070b0a;
+            border-bottom: 1px solid var(--line-bright);
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            border-right: 1px solid var(--line);
+            color: var(--muted);
+            padding: 14px 20px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: 0.15s;
+        }
+        .tab-btn:hover { color: #fff; background: #0e1614; }
+        .tab-btn.active {
+            background: var(--panel);
+            color: var(--green);
+            box-shadow: inset 0 2px 0 var(--green);
+        }
+        .tablet-body {
+            padding: 26px;
+        }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .note-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .note-row {
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-left: 3px solid var(--ice);
+            padding: 16px 18px;
+        }
+        .note-row h3 {
+            font-size: 15px;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        .note-row p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .kbd {
+            display: inline-block;
+            background: #182622;
+            border: 1px solid #2e4941;
+            color: var(--green);
+            padding: 1px 6px;
+            font-size: 12px;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* Блок создателей со скинами */
+        .creators-block {
+            margin-top: 28px;
+            background: var(--panel);
+            border: 1px solid var(--line-bright);
+            padding: 26px;
+        }
+        .block-caption {
+            font-size: 13px;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+        .creators-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 760px) {
+            .creators-grid { grid-template-columns: 1fr; }
+        }
+        .creator-card {
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            padding: 18px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+        .creator-card.lead-dev {
+            border-left: 3px solid var(--green);
+        }
+        .creator-card.admin-dev {
+            border-left: 3px solid var(--ice);
+        }
+        .avatar-box {
+            width: 48px;
+            height: 48px;
+            background: #070b0a;
+            border: 1px solid var(--line-bright);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .avatar-box img {
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+        .c-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 3px;
+        }
+        .c-role {
+            font-size: 11px;
+            color: var(--green);
+            margin-bottom: 7px;
+            font-weight: 700;
+        }
+        .creator-card.admin-dev .c-role {
+            color: var(--ice);
+        }
+        .c-about {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        footer {
+            margin-top: 32px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        @keyframes blink { 50% { opacity: 0.25; } }
+        @keyframes glowLamp {
+            from { opacity: 0.4; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1.06); }
+        }
+    </style>
+</head>
+    <body>
 
 <canvas id="snow"></canvas>
 
