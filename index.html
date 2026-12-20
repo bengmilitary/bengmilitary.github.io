@@ -6,14 +6,18 @@
     <title>BENG MILITARY — Сервер Minecraft 1.20.1</title>
     <style>
         :root {
-            --bg: #080b09;
-            --surface: #0e1411;
-            --surface-2: #141c17;
-            --border: #223027;
+            --bg: #070a08;
+            --surface: #0d1310;
+            --surface-2: #121a16;
+            --border: #1e2d24;
+            --border-bright: #2e4738;
             --accent: #22c55e;
             --accent-hover: #4ade80;
-            --text: #dce4df;
-            --muted: #829188;
+            --accent-dim: rgba(34, 197, 94, 0.12);
+            --text: #e4ebe7;
+            --muted: #7f8f85;
+            --red: #ef4444;
+            --blue: #3b82f6;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
@@ -22,97 +26,147 @@
             color: var(--text);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             line-height: 1.55;
-            background-image: radial-gradient(#17241c 1px, transparent 1px);
-            background-size: 24px 24px;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(34, 197, 94, 0.09) 0%, transparent 50%),
+                radial-gradient(#16221b 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px;
+            overflow-x: hidden;
         }
         .mono {
             font-family: 'Consolas', 'Courier New', monospace;
         }
+
+        /* Верхняя панель */
         .topbar {
-            background: #050706;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(5, 8, 6, 0.9);
+            backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--border);
-            padding: 9px 20px;
+            padding: 10px 24px;
             font-size: 12px;
             color: var(--muted);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
         }
         .status-live {
             color: var(--accent);
             font-weight: 700;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
         }
-        .status-live::before {
-            content: "";
+        .status-dot {
             width: 7px;
             height: 7px;
             background: var(--accent);
-            display: inline-block;
-            animation: blink 1.2s steps(2, start) infinite;
+            box-shadow: 0 0 8px var(--accent);
+            animation: pulseDot 1.6s infinite;
         }
         .nav-links {
             display: flex;
-            gap: 18px;
+            gap: 20px;
         }
         .nav-links a {
             color: var(--muted);
             text-decoration: none;
             transition: color 0.15s;
+            letter-spacing: 0.5px;
         }
         .nav-links a:hover {
             color: var(--accent);
         }
+
         .wrap {
-            max-width: 1060px;
+            max-width: 1080px;
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 0 22px;
         }
+
+        /* Главный экран с фоновым радаром */
         .hero {
-            padding: 64px 0 52px;
+            position: relative;
+            padding: 72px 0 60px;
             border-bottom: 1px solid var(--border);
             display: grid;
             grid-template-columns: 1.35fr 1fr;
-            gap: 36px;
+            gap: 40px;
             align-items: center;
+            overflow: hidden;
         }
-        @media (max-width: 800px) {
-            .hero { grid-template-columns: 1fr; padding: 40px 0; }
+        @media (max-width: 820px) {
+            .hero { grid-template-columns: 1fr; padding: 44px 0; }
+        }
+        .radar-bg {
+            position: absolute;
+            right: -60px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 440px;
+            height: 440px;
+            border-radius: 50%;
+            border: 1px solid rgba(34, 197, 94, 0.12);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .radar-bg::before {
+            content: "";
+            position: absolute;
+            inset: 75px;
+            border-radius: 50%;
+            border: 1px dashed rgba(34, 197, 94, 0.12);
+        }
+        .radar-bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, rgba(34, 197, 94, 0.16), transparent 65deg);
+            animation: spinRadar 7s linear infinite;
+        }
+        .hero > div {
+            position: relative;
+            z-index: 1;
         }
         .sector-code {
+            display: inline-block;
             color: var(--accent);
-            font-size: 12px;
+            background: var(--accent-dim);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            padding: 4px 10px;
+            font-size: 11px;
             letter-spacing: 1.5px;
-            margin-bottom: 10px;
+            margin-bottom: 14px;
         }
         h1 {
-            font-size: clamp(38px, 5.5vw, 60px);
+            font-size: clamp(40px, 6vw, 64px);
             font-weight: 900;
             letter-spacing: 1.5px;
-            line-height: 1.05;
+            line-height: 1.02;
             color: #ffffff;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
         h1 span {
             color: var(--accent);
+            text-shadow: 0 0 28px rgba(34, 197, 94, 0.25);
         }
         .lead {
             color: var(--muted);
             font-size: 15px;
-            margin-bottom: 28px;
-            max-width: 530px;
+            margin-bottom: 30px;
+            max-width: 520px;
         }
         .btn-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 14px;
         }
         .btn {
-            padding: 13px 24px;
+            padding: 14px 26px;
             font-size: 14px;
             font-weight: 700;
             text-transform: uppercase;
@@ -120,60 +174,75 @@
             cursor: pointer;
             text-decoration: none;
             border: 1px solid var(--accent);
-            transition: background 0.15s, color 0.15s, transform 0.15s;
-            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+            transition: all 0.18s ease;
+            clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
         }
+        .btn:hover { transform: translateY(-2px); }
         .btn:active { transform: scale(0.98); }
         .btn-fill {
             background: var(--accent);
-            color: #050a07;
+            color: #040906;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
         }
         .btn-fill:hover {
             background: var(--accent-hover);
+            box-shadow: 0 0 26px rgba(34, 197, 94, 0.35);
         }
         .btn-outline {
-            background: var(--surface);
+            background: rgba(13, 19, 16, 0.9);
             color: var(--accent);
         }
         .btn-outline:hover {
-            background: rgba(34, 197, 94, 0.12);
+            background: rgba(34, 197, 94, 0.14);
         }
+
+        /* Карточка сводки */
         .intel-box {
-            background: var(--surface);
-            border: 1px solid var(--border);
+            background: rgba(13, 19, 16, 0.92);
+            border: 1px solid var(--border-bright);
             border-left: 3px solid var(--accent);
-            padding: 22px;
+            padding: 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
         }
         .intel-header {
             font-size: 12px;
             color: var(--accent);
             border-bottom: 1px solid var(--border);
-            padding-bottom: 8px;
+            padding-bottom: 10px;
             margin-bottom: 14px;
             display: flex;
             justify-content: space-between;
+            letter-spacing: 1px;
         }
         .intel-row {
             display: flex;
             justify-content: space-between;
             gap: 12px;
             font-size: 13px;
-            padding: 7px 0;
-            border-bottom: 1px dashed #1b2620;
+            padding: 8px 0;
+            border-bottom: 1px dashed #1a2720;
         }
         .intel-row:last-child { border-bottom: none; }
         .intel-row span:first-child { color: var(--muted); }
         .intel-row span:last-child { color: #fff; font-weight: 600; text-align: right; }
 
+        /* Секции */
         section {
-            padding: 48px 0;
+            padding: 54px 0;
             border-bottom: 1px solid var(--border);
         }
         .sec-head {
             display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+        .sec-title-group {
+            display: flex;
             align-items: baseline;
             gap: 12px;
-            margin-bottom: 24px;
         }
         .sec-num {
             color: var(--accent);
@@ -181,16 +250,17 @@
             font-weight: 700;
         }
         h2 {
-            font-size: 20px;
+            font-size: 21px;
             text-transform: uppercase;
             letter-spacing: 1px;
             color: #ffffff;
         }
 
+        /* Карточки механик с угловыми засечками */
         .mech-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
+            gap: 18px;
         }
         @media (max-width: 680px) {
             .mech-grid { grid-template-columns: 1fr; }
@@ -198,12 +268,48 @@
         .mech-item {
             background: var(--surface);
             border: 1px solid var(--border);
-            padding: 22px;
-            transition: border-color 0.2s, transform 0.2s;
+            padding: 24px;
+            position: relative;
+            transition: border-color 0.2s, transform 0.2s, background 0.2s;
+        }
+        .mech-item::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid var(--accent);
+            border-left: 2px solid var(--accent);
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .mech-item::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 10px;
+            height: 10px;
+            border-bottom: 2px solid var(--accent);
+            border-right: 2px solid var(--accent);
+            opacity: 0.6;
+            transition: opacity 0.2s;
         }
         .mech-item:hover {
-            border-color: var(--accent);
+            border-color: var(--border-bright);
+            background: var(--surface-2);
             transform: translateY(-2px);
+        }
+        .mech-item:hover::before,
+        .mech-item:hover::after {
+            opacity: 1;
+        }
+        .mech-tag {
+            font-size: 11px;
+            color: var(--accent);
+            margin-bottom: 6px;
+            letter-spacing: 1px;
         }
         .mech-item h3 {
             font-size: 16px;
@@ -216,12 +322,34 @@
         }
         .keycap {
             display: inline-block;
-            background: #19241d;
-            border: 1px solid #2e4236;
+            background: #18231c;
+            border: 1px solid #2e4437;
             color: var(--accent);
-            padding: 1px 6px;
+            padding: 1px 7px;
             font-size: 12px;
             font-family: 'Consolas', monospace;
+        }
+
+        /* Фильтры таблицы классов */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .filter-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .filter-btn:hover,
+        .filter-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-dim);
         }
 
         .roles-table {
@@ -233,7 +361,7 @@
         }
         .roles-table th {
             text-align: left;
-            padding: 13px 16px;
+            padding: 14px 18px;
             background: var(--surface-2);
             color: var(--accent);
             font-size: 12px;
@@ -242,12 +370,12 @@
             border-bottom: 1px solid var(--border);
         }
         .roles-table td {
-            padding: 13px 16px;
-            border-bottom: 1px solid #18221c;
+            padding: 14px 18px;
+            border-bottom: 1px solid #17211b;
             color: var(--muted);
         }
         .roles-table tr:hover td {
-            background: #121915;
+            background: #121a15;
             color: var(--text);
         }
         .roles-table td:first-child {
@@ -255,11 +383,23 @@
             font-weight: 700;
             width: 240px;
         }
+        .role-badge {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 7px;
+            margin-left: 8px;
+            background: var(--accent-dim);
+            color: var(--accent);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            font-weight: 600;
+        }
 
+        /* Клавиши и радиосвязь */
         .binds-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 12px;
+            margin-bottom: 20px;
         }
         @media (max-width: 780px) {
             .binds-grid { grid-template-columns: 1fr 1fr; }
@@ -270,17 +410,40 @@
         .bind-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            padding: 14px 16px;
+            padding: 15px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+            transition: border-color 0.15s;
+        }
+        .bind-card:hover {
+            border-color: var(--border-bright);
         }
         .bind-card span {
             font-size: 13px;
             color: var(--muted);
         }
 
+        .radio-demo {
+            background: #060907;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            padding: 16px 20px;
+            font-size: 13px;
+        }
+        .radio-demo-title {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .chat-line { margin: 4px 0; }
+        .c-red { color: var(--red); font-weight: 700; }
+        .c-gold { color: #f59e0b; font-weight: 700; }
+        .c-gray { color: #9ca3af; }
+
+        /* FAQ */
         .faq-list {
             display: flex;
             flex-direction: column;
@@ -289,7 +452,11 @@
         details {
             background: var(--surface);
             border: 1px solid var(--border);
-            padding: 15px 18px;
+            padding: 16px 20px;
+            transition: border-color 0.15s;
+        }
+        details:hover {
+            border-color: var(--border-bright);
         }
         details[open] {
             border-color: var(--accent);
@@ -317,14 +484,15 @@
             margin-top: 10px;
             font-size: 14px;
             color: var(--muted);
-            border-top: 1px solid #19241d;
+            border-top: 1px solid #18231c;
             padding-top: 10px;
         }
 
+        /* Шаги */
         .steps {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
+            gap: 14px;
         }
         @media (max-width: 780px) {
             .steps { grid-template-columns: 1fr 1fr; }
@@ -335,19 +503,20 @@
         .step {
             background: var(--surface);
             border: 1px solid var(--border);
-            padding: 18px;
+            padding: 20px;
+            position: relative;
         }
         .step-num {
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 900;
             color: var(--accent);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
         .step-title {
             font-weight: 700;
             color: #fff;
             font-size: 14px;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
         }
         .step-desc {
             font-size: 13px;
@@ -355,20 +524,27 @@
         }
 
         footer {
-            padding: 30px 0;
+            padding: 34px 0;
             text-align: center;
             font-size: 12px;
             color: var(--muted);
         }
-        @keyframes blink {
-            to { visibility: hidden; }
+
+        @keyframes spinRadar {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pulseDot {
+            0% { opacity: 1; }
+            50% { opacity: 0.35; }
+            100% { opacity: 1; }
         }
     </style>
 </head>
 <body>
 
 <div class="topbar mono">
-    <div><span class="status-live">ОТКРЫТИЕ СЕРВЕРА — 26 ДЕКАБРЯ</span></div>
+    <div><span class="status-live"><span class="status-dot"></span> ОТКРЫТИЕ СЕРВЕРА — 26 ДЕКАБРЯ</span></div>
     <div class="nav-links">
         <a href="#mech">МЕХАНИКИ</a>
         <a href="#roles">КЛАССЫ</a>
@@ -380,6 +556,7 @@
 
 <div class="wrap">
     <div class="hero">
+        <div class="radar-bg"></div>
         <div>
             <div class="sector-code mono">MINECRAFT FORGE 1.20.1 // ТЕХНИКА, ПУШКИ, ДРОНЫ</div>
             <h1>BENG <span>MILITARY</span></h1>
@@ -394,7 +571,7 @@
 
         <div class="intel-box mono">
             <div class="intel-header">
-                <span>ЧТО ПО СЕРВЕРУ</span>
+                <span>СВОДКА СЕРВЕРА</span>
                 <span>VER 2.0</span>
             </div>
             <div class="intel-row">
@@ -422,24 +599,30 @@
 
     <section id="mech">
         <div class="sec-head">
-            <span class="sec-num mono">01 //</span>
-            <h2>Как тут всё устроено</h2>
+            <div class="sec-title-group">
+                <span class="sec-num mono">01 //</span>
+                <h2>Как тут всё устроено</h2>
+            </div>
         </div>
         <div class="mech-grid">
             <div class="mech-item">
+                <div class="mech-tag mono">[ СЕКТОРА ]</div>
                 <h3>Захват городов и посёлков</h3>
                 <p>Вместо мелких точек захватываем целые деревни и города. Пока точка за вашей командой — у врага капают очки. Раз в 10 минут в чат падает сводка, кто что держит.</p>
             </div>
             <div class="mech-item">
+                <div class="mech-tag mono">[ РАСЧЁТЫ ]</div>
                 <h3>Экипажи и свои киты</h3>
                 <p>На танк, вертолёт или МОГ нужен полный экипаж — в одиночку не выедешь. У каждого номера в экипаже свой набор снаряжения: мехвод спавнит технику из паков, наводчик/стрелок получает своё.</p>
             </div>
             <div class="mech-item">
-                <h3>Прокачка за бои</h3>
-                <p>Отыграл калибровку — начинаешь получать звёзды за каждый матч. В меню <span class="keycap">B</span> за эти звёзды открываются новые танки и техника по ветке.</p>
+                <div class="mech-tag mono">[ ПРОГРЕСС ]</div>
+                <h3>Прокачка за бои и пополнение БК</h3>
+                <p>За бои капают звёзды для открытия новой техники в меню <span class="keycap">B</span>. А на базах стоят точки ремонта и пополнения боекомплекта для пехоты и техники.</p>
             </div>
             <div class="mech-item">
-                <h3>Ранения вместо респавна</h3>
+                <div class="mech-tag mono">[ МЕДИЦИНА ]</div>
+                <h3>Ранения вместо мгновенного респавна</h3>
                 <p>Если убили не насмерть, падаешь в нокдаун. Свои могут оттащить за укрытие на <span class="keycap">ПКМ</span> и поднять на ноги через <span class="keycap">Shift</span>.</p>
             </div>
         </div>
@@ -447,8 +630,16 @@
 
     <section id="roles">
         <div class="sec-head">
-            <span class="sec-num mono">02 //</span>
-            <h2>Классы в бою</h2>
+            <div class="sec-title-group">
+                <span class="sec-num mono">02 //</span>
+                <h2>Классы в бою</h2>
+            </div>
+            <div class="filter-bar mono">
+                <button class="filter-btn active" onclick="filterRoles('all', this)">ВСЕ</button>
+                <button class="filter-btn" onclick="filterRoles('infantry', this)">ПЕХОТА</button>
+                <button class="filter-btn" onclick="filterRoles('crew', this)">ЭКИПАЖИ</button>
+                <button class="filter-btn" onclick="filterRoles('air', this)">АВИАЦИЯ И ДРОНЫ</button>
+            </div>
         </div>
         <table class="roles-table">
             <thead>
@@ -457,29 +648,29 @@
                     <th>Чем занимается</th>
                 </tr>
             </thead>
-            <tbody>
-                <tr>
+            <tbody id="roles-body">
+                <tr data-cat="infantry">
                     <td>Штурмовик</td>
                     <td>Обычная пехота, лимита нет. Бегаем, штурмуем дома, держим точки.</td>
                 </tr>
-                <tr>
+                <tr data-cat="infantry">
                     <td>Водитель</td>
                     <td>Возит пехоту на передок на лёгких машинах и грузовиках.</td>
                 </tr>
-                <tr>
-                    <td>МОГ</td>
-                    <td>Мобильная группа на броневике. Выходят только полным экипажем.</td>
+                <tr data-cat="crew">
+                    <td>МОГ <span class="role-badge mono">ЭКИПАЖ</span></td>
+                    <td>Мобильная группа на броневике. Выходят только полным составом со своими комплектами.</td>
                 </tr>
-                <tr>
-                    <td>Танкист</td>
+                <tr data-cat="crew">
+                    <td>Танкист <span class="role-badge mono">ЭКИПАЖ</span></td>
                     <td>Танки и БМП из SuperbWarfare, MCSP и AshVehicle. Качается от базовых машин до топов.</td>
                 </tr>
-                <tr>
-                    <td>Вертолёт / Самолёт</td>
+                <tr data-cat="air">
+                    <td>Вертолёт / Самолёт <span class="role-badge mono">АВИА</span></td>
                     <td>Штурмовка с воздуха, высадка десанта и воздушные бои.</td>
                 </tr>
-                <tr>
-                    <td>БПЛА / FPV</td>
+                <tr data-cat="air">
+                    <td>БПЛА / FPV <span class="role-badge mono">ДРОНЫ</span></td>
                     <td>Разведка сверху и точечные прилёты FPV-дронами по технике.</td>
                 </tr>
             </tbody>
@@ -488,8 +679,10 @@
 
     <section id="controls">
         <div class="sec-head">
-            <span class="sec-num mono">03 //</span>
-            <h2>Клавиши и команды</h2>
+            <div class="sec-title-group">
+                <span class="sec-num mono">03 //</span>
+                <h2>Клавиши и радиосвязь</h2>
+            </div>
         </div>
         <div class="binds-grid">
             <div class="bind-card">
@@ -517,12 +710,20 @@
                 <span class="keycap">/beng status</span>
             </div>
         </div>
+
+        <div class="radio-demo mono">
+            <div class="radio-demo-title">ПРИМЕР РАБОТЫ ЧАТА В БОЮ</div>
+            <div class="chat-line"><span class="c-red">[КОМАНДНЫЙ] [ТАНКИСТ] Player1:</span> выезжаем с южной базы на Промзону <span class="c-gray">(видят только союзники)</span></div>
+            <div class="chat-line"><span class="c-gold">[ОБЩИЙ]</span> <span class="c-red">[RED]</span> Player1: хороший бой! <span class="c-gray">(написано через !текст — видят все)</span></div>
+        </div>
     </section>
 
     <section id="faq">
         <div class="sec-head">
-            <span class="sec-num mono">04 //</span>
-            <h2>Частые вопросы</h2>
+            <div class="sec-title-group">
+                <span class="sec-num mono">04 //</span>
+                <h2>Частые вопросы</h2>
+            </div>
         </div>
         <div class="faq-list">
             <details>
@@ -542,16 +743,18 @@
                 <p>Для этих классов нужен полный экипаж. Как только напарник из твоей команды выберет этот же класс, снаряжение и техника сразу выдадутся обоим.</p>
             </details>
             <details>
-                <summary>Как поменять класс во время уже начавшегося боя?</summary>
-                <p>Смена класса во время матча работает только на спавне своей базы — вернитесь на базу, нажмите [B] и выберите нужную должность.</p>
+                <summary>Как поменять класс или технику во время боя?</summary>
+                <p>Сменить должность во время матча можно только на спавне своей базы — вернись на базу, нажми [B], выбери нужную модификацию в ветке и заново возьми свой класс.</p>
             </details>
         </div>
     </section>
 
     <section id="how">
         <div class="sec-head">
-            <span class="sec-num mono">05 //</span>
-            <h2>Как залететь на сервер</h2>
+            <div class="sec-title-group">
+                <span class="sec-num mono">05 //</span>
+                <h2>Как залететь на сервер</h2>
+            </div>
         </div>
         <div class="steps">
             <div class="step">
@@ -590,6 +793,18 @@
             setTimeout(() => {
                 btn.textContent = 'IP: n1.pg19.su:25739';
             }, 2000);
+        });
+    }
+
+    function filterRoles(category, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('#roles-body tr').forEach(row => {
+            if (category === 'all' || row.dataset.cat === category) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
         });
     }
 </script>
