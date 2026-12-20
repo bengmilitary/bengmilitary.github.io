@@ -1,1126 +1,294 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BENG MILITARY — Новогодний сезон // Minecraft 1.20.1</title>
-    <style>
-        :root {
-            --bg: #060a0c;
-            --surface: #0c1417;
-            --surface-2: #111c20;
-            --border: #1d2f35;
-            --border-bright: #2e4c54;
-            --accent: #22c55e;
-            --accent-hover: #4ade80;
-            --frost: #bae6fd;
-            --frost-dim: rgba(186, 230, 253, 0.12);
-            --gold: #fbbf24;
-            --text: #e8f1f5;
-            --muted: #889ca3;
-            --red: #ef4444;
-            --blue: #3b82f6;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.62;
-            background-image:
-                radial-gradient(circle at 50% 0%, rgba(34, 197, 94, 0.11) 0%, transparent 45%),
-                radial-gradient(circle at 15% 12%, rgba(186, 230, 253, 0.08) 0%, transparent 35%),
-                radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.05) 0%, transparent 35%),
-                radial-gradient(#152429 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
-            overflow-x: hidden;
-        }
-        .mono {
-            font-family: 'Consolas', 'Courier New', monospace;
-        }
-
-        #snow-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 60;
-        }
-
-        /* Верхняя панель */
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(5, 9, 11, 0.94);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid var(--border);
-            padding: 10px 24px;
-            font-size: 12px;
-            color: var(--muted);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-        .status-live {
-            color: var(--accent);
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .status-dot {
-            width: 7px;
-            height: 7px;
-            background: var(--accent);
-            box-shadow: 0 0 8px var(--accent);
-            animation: pulseDot 1.6s infinite;
-        }
-        .fx-toggle {
-            background: var(--frost-dim);
-            border: 1px solid rgba(186, 230, 253, 0.25);
-            color: var(--frost);
-            padding: 2px 9px;
-            font-size: 11px;
-            cursor: pointer;
-            margin-left: 8px;
-            transition: background 0.15s;
-        }
-        .fx-toggle:hover {
-            background: rgba(186, 230, 253, 0.22);
-        }
-        .nav-links {
-            display: flex;
-            gap: 18px;
-            flex-wrap: wrap;
-        }
-        .nav-links a {
-            color: var(--muted);
-            text-decoration: none;
-            transition: color 0.15s;
-            letter-spacing: 0.5px;
-        }
-        .nav-links a:hover {
-            color: var(--accent);
-        }
-
-        /* Новогодняя гирлянда под верхней панелью */
-        .garland-wrap {
-            width: 100%;
-            height: 22px;
-            overflow: hidden;
-            position: relative;
-            z-index: 90;
-            border-bottom: 1px solid rgba(186, 230, 253, 0.08);
-            background: linear-gradient(180deg, rgba(186, 230, 253, 0.04) 0%, transparent 100%);
-            display: flex;
-            justify-content: space-around;
-            align-items: flex-start;
-            padding: 0 10px;
-        }
-        .bulb {
-            width: 8px;
-            height: 11px;
-            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
-            margin-top: 4px;
-            position: relative;
-            animation: twinkle 2.2s infinite alternate;
-        }
-        .bulb::before {
-            content: "";
-            position: absolute;
-            top: -4px;
-            left: 2px;
-            width: 4px;
-            height: 4px;
-            background: #2b3a40;
-        }
-        .bulb:nth-child(4n+1) { background: #22c55e; box-shadow: 0 2px 10px #22c55e; animation-delay: 0s; }
-        .bulb:nth-child(4n+2) { background: #38bdf8; box-shadow: 0 2px 10px #38bdf8; animation-delay: 0.6s; }
-        .bulb:nth-child(4n+3) { background: #fbbf24; box-shadow: 0 2px 10px #fbbf24; animation-delay: 1.2s; }
-        .bulb:nth-child(4n+4) { background: #f87171; box-shadow: 0 2px 10px #f87171; animation-delay: 1.8s; }
-
-        .wrap {
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 0 22px;
-            position: relative;
-            z-index: 10;
-        }
-
-        /* Главный экран */
-        .hero {
-            padding: 58px 0 54px;
-            border-bottom: 1px solid var(--border);
-            display: grid;
-            grid-template-columns: 1.35fr 1fr;
-            gap: 40px;
-            align-items: center;
-        }
-        @media (max-width: 820px) {
-            .hero { grid-template-columns: 1fr; padding: 40px 0; }
-        }
-        .sector-code {
-            display: inline-block;
-            color: var(--frost);
-            background: var(--frost-dim);
-            border: 1px solid rgba(186, 230, 253, 0.3);
-            padding: 4px 11px;
-            font-size: 11px;
-            letter-spacing: 1.5px;
-            margin-bottom: 14px;
-        }
-        h1 {
-            font-size: clamp(40px, 6vw, 64px);
-            font-weight: 900;
-            letter-spacing: 1.5px;
-            line-height: 1.02;
-            color: #ffffff;
-            margin-bottom: 18px;
-        }
-        h1 span {
-            color: var(--accent);
-            text-shadow: 0 0 28px rgba(34, 197, 94, 0.28);
-        }
-        .lead {
-            color: var(--muted);
-            font-size: 15px;
-            margin-bottom: 14px;
-            max-width: 560px;
-        }
-        .lead-sub {
-            color: #a3b8c0;
-            font-size: 14px;
-            margin-bottom: 24px;
-            max-width: 560px;
-        }
-
-        /* Новогодний таймер до открытия */
-        .countdown-label {
-            font-size: 11px;
-            color: var(--gold);
-            letter-spacing: 1.2px;
-            margin-bottom: 8px;
-        }
-        .countdown-box {
-            display: inline-flex;
-            gap: 10px;
-            margin-bottom: 26px;
-            flex-wrap: wrap;
-        }
-        .cd-unit {
-            background: var(--surface);
-            border: 1px solid var(--border-bright);
-            border-top: 2px solid var(--frost);
-            padding: 9px 15px;
-            min-width: 70px;
-            text-align: center;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-        }
-        .cd-num {
-            display: block;
-            font-size: 21px;
-            font-weight: 800;
-            color: var(--accent);
-            line-height: 1.1;
-        }
-        .cd-lbl {
-            font-size: 10px;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .btn-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-        }
-        .btn {
-            padding: 14px 26px;
-            font-size: 14px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            cursor: pointer;
-            text-decoration: none;
-            border: 1px solid var(--accent);
-            transition: all 0.18s ease;
-            clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
-        }
-        .btn:hover { transform: translateY(-2px); }
-        .btn:active { transform: scale(0.98); }
-        .btn-fill {
-            background: var(--accent);
-            color: #040906;
-            box-shadow: 0 0 20px rgba(34, 197, 94, 0.25);
-        }
-        .btn-fill:hover {
-            background: var(--accent-hover);
-        }
-        .btn-outline {
-            background: rgba(12, 20, 23, 0.92);
-            color: var(--accent);
-        }
-        .btn-outline:hover {
-            background: rgba(34, 197, 94, 0.14);
-        }
-
-        /* Карточка сводки с ледяной шапкой */
-        .intel-box {
-            background: rgba(12, 20, 23, 0.94);
-            border: 1px solid var(--border-bright);
-            border-left: 3px solid var(--accent);
-            border-top: 3px solid var(--frost);
-            padding: 24px;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 -4px 20px rgba(186, 230, 253, 0.08);
-        }
-        .intel-header {
-            font-size: 12px;
-            color: var(--frost);
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-            margin-bottom: 14px;
-            display: flex;
-            justify-content: space-between;
-            letter-spacing: 1px;
-        }
-        .intel-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: 13px;
-            padding: 8px 0;
-            border-bottom: 1px dashed #1a2c32;
-        }
-        .intel-row:last-child { border-bottom: none; }
-        .intel-row span:first-child { color: var(--muted); }
-        .intel-row span:last-child { color: #fff; font-weight: 600; text-align: right; }
-
-        /* Секции */
-        section {
-            padding: 54px 0;
-            border-bottom: 1px solid var(--border);
-        }
-        .sec-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 14px;
-            margin-bottom: 22px;
-        }
-        .sec-title-group {
-            display: flex;
-            align-items: baseline;
-            gap: 12px;
-        }
-        .sec-num {
-            color: var(--accent);
-            font-size: 14px;
-            font-weight: 700;
-        }
-        h2 {
-            font-size: 21px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #ffffff;
-        }
-        .sec-desc {
-            color: var(--muted);
-            font-size: 14px;
-            margin-bottom: 24px;
-            max-width: 820px;
-        }
-
-        /* Блок новогоднего обращения и истории */
-        .story-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-top: 2px solid rgba(186, 230, 253, 0.35);
-            border-left: 3px solid var(--gold);
-            padding: 26px;
-            display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            gap: 28px;
-            align-items: center;
-        }
-        @media (max-width: 760px) {
-            .story-card { grid-template-columns: 1fr; }
-        }
-        .story-badge {
-            display: inline-block;
-            color: var(--gold);
-            font-size: 11px;
-            letter-spacing: 1px;
-            margin-bottom: 10px;
-        }
-        .story-card p {
-            color: var(--muted);
-            font-size: 14px;
-            margin-bottom: 12px;
-        }
-        .story-card p:last-child { margin-bottom: 0; }
-        .story-card strong { color: #fff; }
-        .mod-pills {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .mod-pill {
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            padding: 12px 14px;
-        }
-        .mod-pill-name {
-            color: var(--accent);
-            font-weight: 700;
-            font-size: 13px;
-            margin-bottom: 3px;
-        }
-        .mod-pill-desc {
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        /* Карточки механик со снежной кромкой */
-        .mech-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 18px;
-        }
-        @media (max-width: 680px) {
-            .mech-grid { grid-template-columns: 1fr; }
-        }
-        .mech-item {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-top: 2px solid rgba(186, 230, 253, 0.35);
-            padding: 24px;
-            position: relative;
-            transition: border-color 0.2s, transform 0.2s, background 0.2s;
-        }
-        .mech-item:hover {
-            border-color: var(--border-bright);
-            border-top-color: var(--frost);
-            background: var(--surface-2);
-            transform: translateY(-2px);
-        }
-        .mech-tag {
-            font-size: 11px;
-            color: var(--frost);
-            margin-bottom: 6px;
-            letter-spacing: 1px;
-        }
-        .mech-item h3 {
-            font-size: 16px;
-            color: #ffffff;
-            margin-bottom: 10px;
-        }
-        .mech-item p {
-            font-size: 14px;
-            color: var(--muted);
-        }
-        .keycap {
-            display: inline-block;
-            background: #162429;
-            border: 1px solid #2b4750;
-            color: var(--accent);
-            padding: 1px 7px;
-            font-size: 12px;
-            font-family: 'Consolas', monospace;
-        }
-
-        /* Фильтры таблицы классов */
-        .filter-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .filter-btn {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            padding: 6px 12px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .filter-btn:hover,
-        .filter-btn.active {
-            border-color: var(--accent);
-            color: var(--accent);
-            background: rgba(34, 197, 94, 0.12);
-        }
-
-        .roles-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-top: 2px solid rgba(186, 230, 253, 0.35);
-            font-size: 14px;
-        }
-        .roles-table th {
-            text-align: left;
-            padding: 14px 18px;
-            background: var(--surface-2);
-            color: var(--accent);
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            border-bottom: 1px solid var(--border);
-        }
-        .roles-table td {
-            padding: 14px 18px;
-            border-bottom: 1px solid #16252a;
-            color: var(--muted);
-            vertical-align: top;
-        }
-        .roles-table tr:hover td {
-            background: #111d21;
-            color: var(--text);
-        }
-        .roles-table td:first-child {
-            color: #ffffff;
-            font-weight: 700;
-            width: 240px;
-        }
-        .role-badge {
-            display: inline-block;
-            font-size: 11px;
-            padding: 2px 7px;
-            margin-left: 8px;
-            background: rgba(34, 197, 94, 0.12);
-            color: var(--accent);
-            border: 1px solid rgba(34, 197, 94, 0.25);
-            font-weight: 600;
-        }
-
-        /* Клавиши и интерактивный симулятор эфира */
-        .binds-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-        @media (max-width: 780px) {
-            .binds-grid { grid-template-columns: 1fr 1fr; }
-        }
-        @media (max-width: 500px) {
-            .binds-grid { grid-template-columns: 1fr; }
-        }
-        .bind-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 15px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .bind-card span {
-            font-size: 13px;
-            color: var(--muted);
-        }
-
-        .radio-demo {
-            background: #060a0c;
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--accent);
-            padding: 18px 20px;
-            font-size: 13px;
-        }
-        .radio-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-        .radio-demo-title {
-            color: var(--frost);
-            font-size: 11px;
-            letter-spacing: 1px;
-        }
-        .radio-btns {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-        .radio-btn {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            padding: 4px 10px;
-            font-size: 11px;
-            cursor: pointer;
-        }
-        .radio-btn:hover,
-        .radio-btn.active {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-        .chat-line { margin: 5px 0; }
-        .c-red { color: var(--red); font-weight: 700; }
-        .c-blue { color: var(--blue); font-weight: 700; }
-        .c-green { color: var(--accent); font-weight: 700; }
-        .c-gold { color: var(--gold); font-weight: 700; }
-        .c-gray { color: #9ca3af; }
-
-        /* FAQ */
-        .faq-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        details {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 16px 20px;
-            transition: border-color 0.15s;
-        }
-        details:hover {
-            border-color: var(--border-bright);
-        }
-        details[open] {
-            border-color: var(--accent);
-        }
-        summary {
-            cursor: pointer;
-            font-weight: 700;
-            color: #ffffff;
-            font-size: 14px;
-            list-style: none;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        summary::after {
-            content: "+";
-            color: var(--accent);
-            font-family: 'Consolas', monospace;
-            font-size: 18px;
-        }
-        details[open] summary::after {
-            content: "-";
-        }
-        details p {
-            margin-top: 10px;
-            font-size: 14px;
-            color: var(--muted);
-            border-top: 1px solid #16252a;
-            padding-top: 10px;
-        }
-
-        /* Шаги */
-        .steps {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-        }
-        @media (max-width: 780px) {
-            .steps { grid-template-columns: 1fr 1fr; }
-        }
-        @media (max-width: 480px) {
-            .steps { grid-template-columns: 1fr; }
-        }
-        .step {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-top: 2px solid rgba(186, 230, 253, 0.3);
-            padding: 20px;
-        }
-        .step-num {
-            font-size: 22px;
-            font-weight: 900;
-            color: var(--accent);
-            margin-bottom: 8px;
-        }
-        .step-title {
-            font-weight: 700;
-            color: #fff;
-            font-size: 14px;
-            margin-bottom: 6px;
-        }
-        .step-desc {
-            font-size: 13px;
-            color: var(--muted);
-        }
-
-        footer {
-            padding: 36px 0;
-            text-align: center;
-            font-size: 12px;
-            color: var(--muted);
-        }
-
-        @keyframes pulseDot {
-            0% { opacity: 1; }
-            50% { opacity: 0.35; }
-            100% { opacity: 1; }
-        }
-        @keyframes twinkle {
-            0% { opacity: 0.35; transform: scale(0.92); }
-            100% { opacity: 1; transform: scale(1.06); }
-        }
-    </style>
-</head>
 <body>
 
-<canvas id="snow-canvas"></canvas>
+<canvas id="snow"></canvas>
 
-<div class="topbar mono">
-    <div>
-        <span class="status-live"><span class="status-dot"></span> НОВОГОДНИЙ ЗАПУСК — 26 ДЕКАБРЯ</span>
-        <button class="fx-toggle mono" id="fx-btn" onclick="toggleWinterFx()">ЗИМА И ОГНИ: ВКЛ</button>
-    </div>
-    <div class="nav-links">
-        <a href="#about">О ПРОЕКТЕ</a>
-        <a href="#mech">МЕХАНИКИ</a>
-        <a href="#roles">КЛАССЫ</a>
-        <a href="#controls">СВЯЗЬ</a>
-        <a href="#faq">ВОПРОСЫ</a>
-        <a href="#how">КАК ЗАЙТИ</a>
-    </div>
+<div class="top-strip mono">
+    <div><span class="live-dot"></span>НОВОГОДНЕЕ ОТКРЫТИЕ — 26 ДЕКАБРЯ 2026</div>
+    <button class="snow-btn mono" id="snow-btn" onclick="toggleDecor()">ЗИМНИЙ ДЕКОР: ВКЛ</button>
 </div>
 
-<div class="garland-wrap" id="garland"></div>
+<div class="garland-bar" id="garland"></div>
 
-<div class="wrap">
-    <div class="hero">
+<!-- Декоративные хвойные ветки с новогодними шарами в углах -->
+<svg class="pine-corner pine-left" viewBox="0 0 180 180" fill="none" xmlns="http://w3.org">
+    <path d="M0 0 L150 25 L95 45 L135 80 L75 85 L105 130 L45 115 L55 165 L0 135 Z" fill="#0d261b" stroke="#1d4d38" stroke-width="1.5"/>
+    <path d="M0 0 L115 15 L70 35 L100 62 L52 68 L74 102 L30 92 L36 130 L0 105 Z" fill="#133827"/>
+    <circle cx="88" cy="48" r="7" fill="#ef4444"/>
+    <circle cx="86" cy="46" r="2" fill="#fca5a5"/>
+    <circle cx="52" cy="88" r="6" fill="#fbbf24"/>
+    <circle cx="50" cy="86" r="1.8" fill="#fef08a"/>
+    <circle cx="115" cy="24" r="5" fill="#38bdf8"/>
+</svg>
+
+<svg class="pine-corner pine-right" viewBox="0 0 180 180" fill="none" xmlns="http://w3.org">
+    <path d="M0 0 L150 25 L95 45 L135 80 L75 85 L105 130 L45 115 L55 165 L0 135 Z" fill="#0d261b" stroke="#1d4d38" stroke-width="1.5"/>
+    <path d="M0 0 L115 15 L70 35 L100 62 L52 68 L74 102 L30 92 L36 130 L0 105 Z" fill="#133827"/>
+    <circle cx="88" cy="48" r="7" fill="#38bdf8"/>
+    <circle cx="86" cy="46" r="2" fill="#bae6fd"/>
+    <circle cx="52" cy="88" r="6" fill="#ef4444"/>
+    <circle cx="115" cy="24" r="5" fill="#fbbf24"/>
+</svg>
+
+<div class="container">
+    <div class="hero-box">
         <div>
-            <div class="sector-code mono">MINECRAFT FORGE 1.20.1 // ЗИМНЯЯ КАМПАНИЯ 2026</div>
+            <div class="season-pill mono">ЗИМНЯЯ КАМПАНИЯ • FORGE 1.20.1</div>
             <h1>BENG <span>MILITARY</span></h1>
-            <p class="lead">
-                Наш командный сервер на самописном движке. К Новому году мы подготовили зимнюю карту, где Красные и Синие сражаются за заснеженные города и посёлки, катают экипажами на танках и вертолётах и общаются по рации без единого платного доната.
-            </p>
-            <p class="lead-sub">
-                Все в равных условиях с первой минуты: никакого купленного снаряжения — только сыгранность расчётов, подвоз боеприпасов и техника, открытая своими силами за сыгранные матчи.
+            <p class="hero-text">
+                Командный сервер с захватом заснеженных городов и посёлков, техникой на экипажи и прокачкой без доната. Мы написали <strong>два собственных мода</strong> с нуля специально к запуску на новогодние праздники, чтобы у каждого была равная стартовая точка и нормальная командная игра.
             </p>
 
-            <div class="countdown-label mono">ДО ОТКРЫТИЯ СЕРВЕРА ОСТАЛОСЬ:</div>
-            <div class="countdown-box mono" id="countdown">
-                <div class="cd-unit"><span class="cd-num" id="cd-d">--</span><span class="cd-lbl">дней</span></div>
-                <div class="cd-unit"><span class="cd-num" id="cd-h">--</span><span class="cd-lbl">часов</span></div>
-                <div class="cd-unit"><span class="cd-num" id="cd-m">--</span><span class="cd-lbl">минут</span></div>
-                <div class="cd-unit"><span class="cd-num" id="cd-s">--</span><span class="cd-lbl">секунд</span></div>
+            <div class="timer-row mono">
+                <div class="t-cell"><b id="d-val">--</b><small>дней</small></div>
+                <div class="t-cell"><b id="h-val">--</b><small>часов</small></div>
+                <div class="t-cell"><b id="m-val">--</b><small>минут</small></div>
+                <div class="t-cell"><b id="s-val">--</b><small>секунд</small></div>
             </div>
 
-            <div class="btn-row">
-                <a href="#how" class="btn btn-fill">СКАЧАТЬ СБОРКУ</a>
-                <button class="btn btn-outline mono" id="ip-btn" onclick="copyAddr()">IP: n1.pg19.su:25739</button>
+            <div class="action-bar">
+                <a href="#tab-section" onclick="switchTab(3)" class="btn btn-green">СКАЧАТЬ СБОРКУ</a>
+                <button class="btn btn-dark mono" id="copy-btn" onclick="copyIP()">IP: n1.pg19.su:25739</button>
             </div>
         </div>
 
-        <div class="intel-box mono">
-            <div class="intel-header">
-                <span>ЗИМНЯЯ СВОДКА</span>
+        <div class="spec-card mono">
+            <div class="spec-title">
+                <span>СВОДКА ПРОЕКТА</span>
                 <span>26.12.2026</span>
             </div>
-            <div class="intel-row">
-                <span>АДРЕС</span>
-                <span>n1.pg19.su:25739</span>
+            <div class="spec-line"><span>СЕРВЕР</span><span>n1.pg19.su:25739</span></div>
+            <div class="spec-line"><span>ВЕРСИЯ</span><span>Forge 1.20.1</span></div>
+            <div class="spec-line"><span>ОСНОВА</span><span>SuperbWarfare, TaCZ, MCSP, AshVehicle</span></div>
+            <div class="spec-line"><span>СВОИ МОДЫ</span><span>BengMilitary + BengMotion</span></div>
+            <div class="spec-line"><span>ДОНАТ</span><span>Полностью отсутствует</span></div>
+            <div class="spec-line"><span>СВЯЗЬ</span><span>Чат — своим / ! — всем</span></div>
+        </div>
+    </div>
+
+    <!-- Интерактивный тактический планшет -->
+    <div class="tablet" id="tab-section">
+        <div class="tablet-tabs mono">
+            <button class="tab-btn active" onclick="switchTab(0)">01. Правила боя</button>
+            <button class="tab-btn" onclick="switchTab(1)">02. Классы и экипажи</button>
+            <button class="tab-btn" onclick="switchTab(2)">03. Клавиши и частые вопросы</button>
+            <button class="tab-btn" onclick="switchTab(3)">04. Как зайти на сервер</button>
+        </div>
+
+        <div class="tablet-body">
+            <!-- Вкладка 1 -->
+            <div class="tab-pane active" id="pane-0">
+                <div class="note-list">
+                    <div class="note-row">
+                        <h3>Захват целых городов и посёлков</h3>
+                        <p>Вместо мелких точек команды воюют за полноценные населённые пункты и промзоны. Пока сектор под вашим контролем, у противника сгорают очки подкреплений, а каждые 10 минут в чат падает сводка по карте.</p>
+                    </div>
+                    <div class="note-row">
+                        <h3>Экипажи и раздельные комплекты снаряжения</h3>
+                        <p>На танк, вертолёт или машину МОГ нельзя выехать в одиночку — система ждёт сбора полного расчёта. Первый номер получает спавнер техники и лёгкое оружие, второй — бинокль, ремкомплект и автомат прикрытия.</p>
+                    </div>
+                    <div class="note-row">
+                        <h3>Ограниченные жизни, ремонт и пополнение БК</h3>
+                        <p>У игроков ограниченное число возрождений на матч. Снаряды и патроны тоже не бесконечные: технику нужно гонять на площадки обслуживания и пополнения БК, а пехота пополняет патроны и медицину на своей базе.</p>
+                    </div>
+                    <div class="note-row">
+                        <h3>Система ранений вместо мгновенной смерти</h3>
+                        <p>При смертельном уроне боец падает в тяжёлое ранение. Союзники могут оттащить его за укрытие (<span class="kbd">ПКМ</span>) и поднять на ноги (<span class="kbd">Shift</span>), сохранив очко возрождения команды.</p>
+                    </div>
+                </div>
             </div>
-            <div class="intel-row">
-                <span>СТАРТ КАМПАНИИ</span>
-                <span>26 декабря 2026</span>
+
+            <!-- Вкладка 2 -->
+            <div class="tab-pane" id="pane-1">
+                <div class="note-list">
+                    <div class="note-row">
+                        <h3>Штурмовик и Водитель (Пехота)</h3>
+                        <p>Штурмовики доступны без лимита и выходят в бой с первой секунды для штурма зданий. Водители отвечают за переброску отделений на лёгких джипах и грузовиках.</p>
+                    </div>
+                    <div class="note-row">
+                        <h3>МОГ — Мобильная огневая группа (Экипаж)</h3>
+                        <p>Быстрые рейды на бронеавтомобилях. Выходят на линию фронта только полным экипажем со своими раздельными комплектами.</p>
+                    </div>
+                    <div class="note-row">
+                        <h3>Танкист (Экипаж)</h3>
+                        <p>Тяжёлая бронетехника и БМП из SuperbWarfare, MCSP и AshVehicle. Качается за боевые звёзды от базовых машин до современных ОБТ.</p>
+                    </div>
+                    <div class="note-row">
+                        <h3>Авиация и Операторы БПЛА / FPV</h3>
+                        <p>Пилоты вертолётов и самолётов поддерживают пехоту с воздуха и возвращаются на ВПП для пополнения БК, а операторы дронов ведут разведку и бьют FPV-дронами по технике.</p>
+                    </div>
+                </div>
             </div>
-            <div class="intel-row">
-                <span>МОДЫ</span>
-                <span>SuperbWarfare, TaCZ, MCSP, AshVehicle</span>
+
+            <!-- Вкладка 3 -->
+            <div class="tab-pane" id="pane-2">
+                <div class="note-list">
+                    <div class="note-row">
+                        <h3>Основные клавиши и команды</h3>
+                        <p>
+                            <span class="kbd">B</span> — меню игрока, статистика K/D, смена должности и ветки прокачки &nbsp;|&nbsp;
+                            <span class="kbd">M</span> — спутниковая карта городов &nbsp;|&nbsp;
+                            <span class="kbd">!текст</span> — написать в общий чат (без знака — только своей команде) &nbsp;|&nbsp;
+                            <span class="kbd">/beng vote</span> — голосовать за запуск боя.
+                        </p>
+                    </div>
+                    <div class="note-row">
+                        <h3>Можно ли вам задонатить и берёте ли вы деньги за игру?</h3>
+                        <p>Нет, сервер полностью бесплатный. Мы не берём деньги за вход, не продаём привилегии, технику или звёзды прокачки и не принимаем донаты — всё открывается только в боях.</p>
+                    </div>
+                    <div class="note-row">
+                        <h3>Нужна ли лицензия и хватит ли 8 ГБ ОЗУ?</h3>
+                        <p>Зайти можно с любого привычного лаунчера на Forge 1.20.1. Для комфортной игры на 8 ГБ ОЗУ закройте браузер в фоне и выделите в настройках 4.5–5 ГБ оперативной памяти.</p>
+                    </div>
+                </div>
             </div>
-            <div class="intel-row">
-                <span>КАРТА</span>
-                <span>Нажать [M]</span>
-            </div>
-            <div class="intel-row">
-                <span>МЕНЮ И ВЕТКИ</span>
-                <span>Нажать [B]</span>
-            </div>
-            <div class="intel-row">
-                <span>ЧАТ</span>
-                <span>Обычный — своим / ! — всем</span>
+
+            <!-- Вкладка 4 -->
+            <div class="tab-pane" id="pane-3">
+                <div class="note-list">
+                    <div class="note-row">
+                        <h3>Шаг 1 — Установите чистый Forge 1.20.1</h3>
+                        <p>Выберите в вашем лаунчере версию Minecraft Forge 1.20.1 и один раз запустите её до главного меню.</p>
+                    </div>
+                    <div class="note-row">
+                        <h3>Шаг 2 — Запустите наш BengInstaller</h3>
+                        <p>Установщик сам загрузит нужные моды, добавит самописные BengMilitary и BengMotion и пропишет адрес сервера n1.pg19.su:25739.</p>
+                    </div>
+                    <div class="note-row">
+                        <h3>Шаг 3 — Выберите сторону и дождитесь старта</h3>
+                        <p>При входе выберите Красных или Синих, возьмите свободный класс и напишите <span class="kbd">/beng vote</span> для запуска боя.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <section id="about">
-        <div class="sec-head">
-            <div class="sec-title-group">
-                <span class="sec-num mono">01 //</span>
-                <h2>С наступающим и о нашем сервере</h2>
-            </div>
-        </div>
-        <div class="story-card">
-            <div>
-                <div class="story-badge mono">[ ОТ КОМАНДЫ BENG MILITARY ]</div>
-                <p>
-                    Мы хотели запустить проект аккурат к новогодним праздникам, чтобы на зимних каникулах было где собраться своей компанией и провести нормальные командные катки без хаоса и донатных привилегий.
-                </p>
-                <p>
-                    Вместо готовых сборок из интернета мы с нуля написали <strong>два собственных мода</strong>, вручную застроили зимнюю карту с городами, деревнями и аэродромами и привязали каждую машину к своему экипажу и точкам снабжения. Залетайте 26 декабря — проведём праздники в строю!
-                </p>
-            </div>
-            <div class="mod-pills mono">
-                <div class="mod-pill">
-                    <div class="mod-pill-name">BENG MILITARY (ЯДРО)</div>
-                    <div class="mod-pill-desc">Захват городов, спутниковая карта [M], ветки прокачки [B], экипажи и точки БК.</div>
+    <!-- Создатели сервера -->
+    <div class="creators-block">
+        <div class="block-caption mono">Команда и создатели BENG MILITARY</div>
+        <div class="creators-grid">
+            <div class="creator-card lead-dev">
+                <div class="avatar-box">
+                    <img src="https://mc-heads.net" alt="Raily_BM">
                 </div>
-                <div class="mod-pill">
-                    <div class="mod-pill-name">BENG MOTION (ДВИЖЕНИЕ)</div>
-                    <div class="mod-pill-desc">Перелезание через заборы и окна, плавная физика передвижения пехоты в застройке.</div>
-                </div>
-                <div class="mod-pill">
-                    <div class="mod-pill-name">BENG INSTALLER</div>
-                    <div class="mod-pill-desc">Свой установщик сборки, который сам ставит нужные моды и прописывает сервер.</div>
+                <div>
+                    <div class="c-name">Raily_BM</div>
+                    <div class="c-role mono">Создатель сервера • Разработчик модов</div>
+                    <div class="c-about">Автор проекта, разработка модов BengMilitary и BengMotion, настройка техники, баланса и постройка игровой карты.</div>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <section id="mech">
-        <div class="sec-head">
-            <div class="sec-title-group">
-                <span class="sec-num mono">02 //</span>
-                <h2>Как тут всё устроено</h2>
-            </div>
-        </div>
-        <p class="sec-desc">
-            Каждый бой идёт по строгим правилам: у команд ограниченный запас подкреплений и возрождений, а любая техника требует полного расчёта и обслуживания на заснеженных базах.
-        </p>
-        <div class="mech-grid">
-            <div class="mech-item">
-                <div class="mech-tag mono">[ ТЕРРИТОРИИ ]</div>
-                <h3>Захват городов и посёлков</h3>
-                <p>На карте нет крошечных точек — команды бьются за целые деревни, перекрёстки и промзоны. Пока точка покрашена в цвет вашей стороны, у противника каждую секунду сгорают очки подкреплений. Раз в 10 минут в общий эфир приходит сводка по всем секторам.</p>
-            </div>
-            <div class="mech-item">
-                <div class="mech-tag mono">[ РАСЧЁТЫ ]</div>
-                <h3>Экипажи и раздельные комплекты</h3>
-                <p>Взять танк, боевой вертолёт или машину МОГ в одиночку не получится — система ждёт, пока на роль наберётся полный расчёт. У каждого номера в экипаже свой набор снаряжения: первый номер получает саму технику и лёгкое оружие самообороны, второй — бинокль, ремкомплект и автомат для прикрытия.</p>
-            </div>
-            <div class="mech-item">
-                <div class="mech-tag mono">[ СНАБЖЕНИЕ ]</div>
-                <h3>Прокачка и пополнение БК на базах</h3>
-                <p>Отыграв калибровочные матчи, вы начинаете получать звёзды за каждый бой и открывать в меню <span class="keycap">B</span> новые машины по ветке. Снаряды и патроны не бесконечные: технику нужно отгонять на площадки ремонта и пополнения БК, а пехота пополняет патроны и бинты на своей базе.</p>
-            </div>
-            <div class="mech-item">
-                <div class="mech-tag mono">[ МЕДИЦИНА ]</div>
-                <h3>Ранения вместо мгновенного респавна</h3>
-                <p>Если вас не добили насмерть, персонаж падает в тяжёлое ранение и ещё несколько десятков секунд может дождаться помощи. Союзники могут подхватить раненого на <span class="keycap">ПКМ</span>, утащить за угол или в дом и поднять обратно в строй через <span class="keycap">Shift</span>, не теряя очко возрождения.</p>
-            </div>
-        </div>
-    </section>
-
-    <section id="roles">
-        <div class="sec-head">
-            <div class="sec-title-group">
-                <span class="sec-num mono">03 //</span>
-                <h2>Классы в бою</h2>
-            </div>
-            <div class="filter-bar mono">
-                <button class="filter-btn active" onclick="filterRoles('all', this)">ВСЕ</button>
-                <button class="filter-btn" onclick="filterRoles('infantry', this)">ПЕХОТА</button>
-                <button class="filter-btn" onclick="filterRoles('crew', this)">ЭКИПАЖИ</button>
-                <button class="filter-btn" onclick="filterRoles('air', this)">АВИАЦИЯ И ДРОНЫ</button>
-            </div>
-        </div>
-        <p class="sec-desc">
-            В начале боя вся тяжёлая техника и авиация выходят с небольшой задержкой, чтобы пехота и разведка успели занять первые позиции в городах. Выбирайте роль под свой стиль игры:
-        </p>
-        <table class="roles-table">
-            <thead>
-                <tr>
-                    <th>Класс</th>
-                    <th>Задача на карте и особенности</th>
-                </tr>
-            </thead>
-            <tbody id="roles-body">
-                <tr data-cat="infantry">
-                    <td>Штурмовик</td>
-                    <td>Основная пехота без ограничений по количеству игроков. Выходит в бой с первой секунды, штурмует застройку, зачищает этажи и держит периметр захваченных городов.</td>
-                </tr>
-                <tr data-cat="infantry">
-                    <td>Водитель</td>
-                    <td>Отвечает за мобильность пехоты: вывозит отделения на передок на лёгких джипах и грузовиках, подвозит бойцов к соседним посёлкам и помогает с быстрой переброской.</td>
-                </tr>
-                <tr data-cat="crew">
-                    <td>МОГ <span class="role-badge mono">ЭКИПАЖ</span></td>
-                    <td>Мобильная огневая группа на бронеавтомобиле. Выходят на выезд только полным составом со своими комплектами вооружения — идеально для быстрых рейдов и фланговых обходов.</td>
-                </tr>
-                <tr data-cat="crew">
-                    <td>Танкист <span class="role-badge mono">ЭКИПАЖ</span></td>
-                    <td>Тяжёлая бронетехника и БМП из SuperbWarfare, MCSP и AshVehicle. Работают слаженным экипажем, подавляют огневые точки и качаются от базовых машин до современных ОБТ.</td>
-                </tr>
-                <tr data-cat="air">
-                    <td>Вертолёт / Самолёт <span class="role-badge mono">АВИА</span></td>
-                    <td>Поддержка с воздуха, высадка десанта в тыл противника, штурмовка колонн и прикрытие неба над городами. Возвращаются на вертолётные площадки и ВПП для заправки и пополнения БК.</td>
-                </tr>
-                <tr data-cat="air">
-                    <td>БПЛА / FPV <span class="role-badge mono">ДРОНЫ</span></td>
-                    <td>Разведка позиций противника с высоты, корректировка огня союзников и точечные удары FPV-дронами по вражеской технике и укреплениям.</td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section id="controls">
-        <div class="sec-head">
-            <div class="sec-title-group">
-                <span class="sec-num mono">04 //</span>
-                <h2>Клавиши и радиосвязь</h2>
-            </div>
-        </div>
-        <div class="binds-grid">
-            <div class="bind-card">
-                <span>Меню, K/D, классы и ветки</span>
-                <span class="keycap">B</span>
-            </div>
-            <div class="bind-card">
-                <span>Большая карта с городами</span>
-                <span class="keycap">M</span>
-            </div>
-            <div class="bind-card">
-                <span>Тащить / поднять раненого</span>
-                <span class="keycap">ПКМ / Shift</span>
-            </div>
-            <div class="bind-card">
-                <span>Написать в общий чат</span>
-                <span class="keycap">!текст</span>
-            </div>
-            <div class="bind-card">
-                <span>Голосовать за старт боя</span>
-                <span class="keycap">/beng vote</span>
-            </div>
-            <div class="bind-card">
-                <span>Сводка по захвату точек</span>
-                <span class="keycap">/beng status</span>
-            </div>
-        </div>
-
-        <div class="radio-demo mono">
-            <div class="radio-head">
-                <div class="radio-demo-title">ИНТЕРАКТИВНЫЙ ПРИМЕР ЭФИРА В ИГРЕ</div>
-                <div class="radio-btns">
-                    <button class="radio-btn active" onclick="showLog('chat', this)">ЧАТ КОМАНД</button>
-                    <button class="radio-btn" onclick="showLog('capture', this)">ЗАХВАТ ГОРОДА</button>
-                    <button class="radio-btn" onclick="showLog('crew', this)">СБОР ЭКИПАЖА</button>
+            <div class="creator-card admin-dev">
+                <div class="avatar-box">
+                    <img src="https://mc-heads.net" alt="SanyaFlocff">
+                </div>
+                <div>
+                    <div class="c-name">SanyaFlocff</div>
+                    <div class="c-role mono">Админ • Помощник разработчика • Бета-тестер</div>
+                    <div class="c-about">Помощь в разработке и настройке сборки, тестирование механик и контроль порядка на сервере.</div>
                 </div>
             </div>
-            <div id="radio-screen">
-                <div class="chat-line"><span class="c-red">[КОМАНДНЫЙ] [ТАНКИСТ] Player1:</span> выезжаем с южной базы на Промзону <span class="c-gray">(пишете как обычно — видят только союзники)</span></div>
-                <div class="chat-line"><span class="c-gold">[ОБЩИЙ]</span> <span class="c-red">[RED]</span> Player1: всех с наступающим Новым годом и удачной катки! <span class="c-gray">(начинаете со знака ! — видят обе команды)</span></div>
-            </div>
-        </div>
-    </section>
 
-    <section id="faq">
-        <div class="sec-head">
-            <div class="sec-title-group">
-                <span class="sec-num mono">05 //</span>
-                <h2>Частые вопросы</h2>
+            <div class="creator-card admin-dev">
+                <div class="avatar-box">
+                    <img src="https://mc-heads.net" alt="Abuba">
+                </div>
+                <div>
+                    <div class="c-name">Abuba</div>
+                    <div class="c-role mono">Админ • Помощник разработчика • Бета-тестер</div>
+                    <div class="c-about">Помощь в разработке проекта, обкатка экипажей и техники на бета-тестах и администрирование матчей.</div>
+                </div>
             </div>
         </div>
-        <div class="faq-list">
-            <details>
-                <summary>Можно ли вам задонатить и берёте ли вы деньги за игру?</summary>
-                <p>Нет, сервер полностью бесплатный. Мы не берём деньги за вход, не продаём привилегии, технику или звёзды прокачки и не принимаем донаты — всё открывается исключительно в боях.</p>
-            </details>
-            <details>
-                <summary>Нужна ли лицензия Minecraft, чтобы зайти?</summary>
-                <p>Нет, зайти можно с любого привычного лаунчера. Главное — поставить чистую версию Forge 1.20.1 и прогнать наш установщик перед входом на сервер.</p>
-            </details>
-            <details>
-                <summary>У меня 8 ГБ оперативки, не будет вылетать?</summary>
-                <p>В сборке стоят моды на оптимизацию, но перед запуском игры лучше закрыть браузер и лишние программы в фоне, а в настройках лаунчера выделить под Minecraft 4.5–5 ГБ оперативной памяти.</p>
-            </details>
-            <details>
-                <summary>Почему мне не выдали вещи, когда я выбрал танкиста или МОГ?</summary>
-                <p>Для этих классов нужен полный экипаж. Как только напарник из твоей команды выберет этот же класс, снаряжение и техника сразу выдадутся обоим участникам расчёта.</p>
-            </details>
-            <details>
-                <summary>Как поменять класс или технику во время уже начавшегося боя?</summary>
-                <p>Сменить должность во время матча можно только на спавне своей базы — вернитесь на базу, нажмите [B], выберите нужную модификацию в ветке прокачки и заново возьмите свой класс.</p>
-            </details>
-        </div>
-    </section>
-
-    <section id="how">
-        <div class="sec-head">
-            <div class="sec-title-group">
-                <span class="sec-num mono">06 //</span>
-                <h2>Как залететь на сервер</h2>
-            </div>
-        </div>
-        <div class="steps">
-            <div class="step">
-                <div class="step-num mono">01</div>
-                <div class="step-title">Поставь Forge 1.20.1</div>
-                <div class="step-desc">В своём лаунчере выбери чистую версию Minecraft Forge 1.20.1.</div>
-            </div>
-            <div class="step">
-                <div class="step-num mono">02</div>
-                <div class="step-title">Запусти установщик</div>
-                <div class="step-desc">Скачай наш BengInstaller — он сам закинет нужные моды и добавит сервер в список.</div>
-            </div>
-            <div class="step">
-                <div class="step-num mono">03</div>
-                <div class="step-title">Зайди и выбери сторону</div>
-                <div class="step-desc">При входе выбери Красных или Синих и возьми свободный класс.</div>
-            </div>
-            <div class="step">
-                <div class="step-num mono">04</div>
-                <div class="step-title">Запуск катки</div>
-                <div class="step-desc">Когда все готовы, пишем <span class="keycap">/beng vote</span> и начинаем новогодний бой.</div>
-            </div>
-        </div>
-    </section>
+    </div>
 
     <footer class="mono">
-        BENG MILITARY // С НАСТУПАЮЩИМ 2027 ГОДОМ // n1.pg19.su:25739
+        BENG MILITARY • ЗИМНИЙ ЗАПУСК 26.12.2026 • n1.pg19.su:25739
     </footer>
 </div>
 
 <script>
-    // Генерация лампочек гирлянды
-    (function buildGarland() {
-        const garland = document.getElementById('garland');
-        const count = Math.floor(window.innerWidth / 34);
+    (function makeGarland() {
+        const bar = document.getElementById('garland');
+        const count = Math.max(12, Math.floor(window.innerWidth / 36));
         for (let i = 0; i < count; i++) {
-            const b = document.createElement('div');
-            b.className = 'bulb';
-            garland.appendChild(b);
+            const d = document.createElement('div');
+            d.className = 'lamp';
+            bar.appendChild(d);
         }
     })();
 
-    function copyAddr() {
-        const btn = document.getElementById('ip-btn');
+    function switchTab(idx) {
+        document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+        document.querySelectorAll('.tab-pane').forEach((p, i) => p.classList.toggle('active', i === idx));
+    }
+
+    function copyIP() {
+        const btn = document.getElementById('copy-btn');
         navigator.clipboard.writeText('n1.pg19.su:25739').then(() => {
             btn.textContent = 'АЙПИ СКОПИРОВАН';
-            setTimeout(() => {
-                btn.textContent = 'IP: n1.pg19.su:25739';
-            }, 2000);
+            setTimeout(() => btn.textContent = 'IP: n1.pg19.su:25739', 2000);
         });
     }
 
-    function filterRoles(category, btn) {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('#roles-body tr').forEach(row => {
-            if (category === 'all' || row.dataset.cat === category) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        });
-    }
-
-    const logs = {
-        chat: `
-            <div class="chat-line"><span class="c-red">[КОМАНДНЫЙ] [ТАНКИСТ] Player1:</span> выезжаем с южной базы на Промзону <span class="c-gray">(пишете как обычно — видят только союзники)</span></div>
-            <div class="chat-line"><span class="c-gold">[ОБЩИЙ]</span> <span class="c-red">[RED]</span> Player1: всех с наступающим Новым годом и удачной катки! <span class="c-gray">(начинаете со знака ! — видят обе команды)</span></div>
-        `,
-        capture: `
-            <div class="chat-line"><span class="c-gold">═══ [БОЕВАЯ СВОДКА — 10 МИН. БОЯ] ═══</span></div>
-            <div class="chat-line"><span class="c-gray">• Город «Промзона»:</span> <span class="c-red">КРАСНЫЕ (100%)</span></div>
-            <div class="chat-line"><span class="c-gray">• Посёлок «Северный»:</span> <span class="c-blue">СИНИЕ (100%)</span></div>
-            <div class="chat-line"><span class="c-gray">Подкрепления:</span> <span class="c-red">Красные 1840</span> <span class="c-gray">|</span> <span class="c-blue">Синие 1790</span></div>
-        `,
-        crew: `
-            <div class="chat-line"><span class="c-gold">[ЭКИПАЖ]</span> <span class="c-gray">Ожидание напарника в «Танкист (экипаж)» (1/2). Комплект выдастся после набора!</span></div>
-            <div class="chat-line"><span class="c-green">[ЭКИПАЖ] Состав укомплектован! Ваше место: №1 (Танкист) — выданы спавнер техники и ПП.</span></div>
-        `
-    };
-
-    function showLog(type, btn) {
-        document.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('radio-screen').innerHTML = logs[type];
-    }
-
-    // Обратный отсчёт до 26 декабря 2026, 18:00 МСК
-    (function initCountdown() {
+    (function runTimer() {
         const target = new Date('2026-12-26T18:00:00+03:00').getTime();
-        function update() {
-            const now = Date.now();
-            const diff = Math.max(0, target - now);
-            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-            const m = Math.floor((diff / (1000 * 60)) % 60);
-            const s = Math.floor((diff / 1000) % 60);
-            document.getElementById('cd-d').textContent = String(d).padStart(2, '0');
-            document.getElementById('cd-h').textContent = String(h).padStart(2, '0');
-            document.getElementById('cd-m').textContent = String(m).padStart(2, '0');
-            document.getElementById('cd-s').textContent = String(s).padStart(2, '0');
+        function tick() {
+            const diff = Math.max(0, target - Date.now());
+            document.getElementById('d-val').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+            document.getElementById('h-val').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+            document.getElementById('m-val').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+            document.getElementById('s-val').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
         }
-        update();
-        setInterval(update, 1000);
+        tick();
+        setInterval(tick, 1000);
     })();
 
-    // Переключение новогодних эффектов
-    let winterFx = true;
-    function toggleWinterFx() {
-        winterFx = !winterFx;
-        document.getElementById('fx-btn').textContent = winterFx ? 'ЗИМА И ОГНИ: ВКЛ' : 'ЗИМА И ОГНИ: ВЫКЛ';
-        document.getElementById('snow-canvas').style.display = winterFx ? 'block' : 'none';
-        document.getElementById('garland').style.display = winterFx ? 'flex' : 'none';
+    let decorOn = true;
+    function toggleDecor() {
+        decorOn = !decorOn;
+        document.getElementById('snow-btn').textContent = decorOn ? 'ЗИМНИЙ ДЕКОР: ВКЛ' : 'ЗИМНИЙ ДЕКОР: ВЫКЛ';
+        document.getElementById('snow').style.display = decorOn ? 'block' : 'none';
+        document.getElementById('garland').style.display = decorOn ? 'flex' : 'none';
+        document.querySelectorAll('.pine-corner').forEach(el => el.style.display = decorOn ? 'block' : 'none');
     }
 
-    // Плавный снегопад с лёгкой реакцией на курсор
-    (function initSnow() {
-        const canvas = document.getElementById('snow-canvas');
+    (function runSnow() {
+        const canvas = document.getElementById('snow');
         const ctx = canvas.getContext('2d');
         let w = canvas.width = window.innerWidth;
         let h = canvas.height = window.innerHeight;
-        let wind = 0;
-
         window.addEventListener('resize', () => {
             w = canvas.width = window.innerWidth;
             h = canvas.height = window.innerHeight;
         });
 
-        window.addEventListener('mousemove', (e) => {
-            wind = ((e.clientX / w) - 0.5) * 0.9;
-        });
-
-        const flakes = Array.from({ length: 85 }, () => ({
+        const flakes = Array.from({ length: 75 }, () => ({
             x: Math.random() * w,
             y: Math.random() * h,
-            r: Math.random() * 2.6 + 0.8,
-            speedY: Math.random() * 0.85 + 0.35,
-            drift: (Math.random() - 0.5) * 0.35,
-            alpha: Math.random() * 0.5 + 0.2
+            r: Math.random() * 2.4 + 0.8,
+            vy: Math.random() * 0.8 + 0.35,
+            vx: (Math.random() - 0.5) * 0.4,
+            a: Math.random() * 0.45 + 0.2
         }));
 
-        function draw() {
-            if (winterFx) {
+        function loop() {
+            if (decorOn) {
                 ctx.clearRect(0, 0, w, h);
                 for (const f of flakes) {
                     ctx.beginPath();
                     ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(224, 244, 255, ${f.alpha})`;
+                    ctx.fillStyle = `rgba(220, 242, 255, ${f.a})`;
                     ctx.fill();
-
-                    f.y += f.speedY;
-                    f.x += f.drift + wind * (f.r * 0.35);
-                    if (f.y > h) {
-                        f.y = -6;
-                        f.x = Math.random() * w;
-                    }
+                    f.y += f.vy;
+                    f.x += f.vx;
+                    if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
                     if (f.x > w) f.x = 0;
                     if (f.x < 0) f.x = w;
                 }
             }
-            requestAnimationFrame(draw);
+            requestAnimationFrame(loop);
         }
-        draw();
+        loop();
     })();
 </script>
 
