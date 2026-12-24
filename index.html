@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()">
     <title>BENG MILITARY</title>
     <style>
         :root {
@@ -390,7 +394,7 @@
 <div class="topbar mono">
     <div>
         <span class="status-live"><span class="status-dot"></span> ОТКРЫТИЕ — 26 ДЕКАБРЯ В 12:00 МСК</span>
-        <button class="snow-toggle mono" id="snow-btn" onclick="toggleSnow()">СНЕГ: ВКЛ</button>
+        <button type="button" class="snow-toggle mono" id="snow-btn">СНЕГ: ВКЛ</button>
     </div>
     <div class="nav-links">
         <a href="#gameplay">КАК ИГРАТЬ</a>
@@ -412,7 +416,7 @@
             </p>
 
             <div class="countdown-box mono" id="countdown">
-                <div class="cd-unit"><span class="cd-num" id="cd-d">03</span><span class="cd-lbl">дней</span></div>
+                <div class="cd-unit"><span class="cd-num" id="cd-d">01</span><span class="cd-lbl">дней</span></div>
                 <div class="cd-unit"><span class="cd-num" id="cd-h">00</span><span class="cd-lbl">часов</span></div>
                 <div class="cd-unit"><span class="cd-num" id="cd-m">00</span><span class="cd-lbl">минут</span></div>
                 <div class="cd-unit"><span class="cd-num" id="cd-s">00</span><span class="cd-lbl">секунд</span></div>
@@ -420,7 +424,7 @@
 
             <div class="btn-row">
                 <a href="#how" class="btn btn-fill">Скачать сборку</a>
-                <button class="btn btn-outline mono" id="ip-btn" onclick="copyAddr()">IP: n1.pg19.su:25709</button>
+                <button type="button" class="btn btn-outline mono" id="ip-btn">IP: n1.pg19.su:25709</button>
             </div>
         </div>
 
@@ -431,7 +435,7 @@
             </div>
             <div class="intel-row">
                 <span>IP сервера</span>
-                <span>n1.pg19.su:25709</span>
+                <span id="intel-ip">n1.pg19.su:25709</span>
             </div>
             <div class="intel-row">
                 <span>Версия</span>
@@ -591,98 +595,126 @@
 </div>
 
 <script>
-    (function buildGarland() {
-        const garland = document.getElementById('garland');
-        if (!garland) return;
-        const count = Math.floor(window.innerWidth / 34);
-        for (let i = 0; i < count; i++) {
-            const b = document.createElement('div');
-            b.className = 'bulb';
-            garland.appendChild(b);
+    (function () {
+        "use strict";
+
+        const SERVER_IP = Object.freeze({ host: "n1.pg19.su", port: "25709" });
+        const FULL_IP = SERVER_IP.host + ":" + SERVER_IP.port;
+
+        // Защита от встраивания во фрейм на старых браузерах
+        if (window.top !== window.self) {
+            try { window.top.location = window.self.location; } catch (e) {}
         }
-    })();
 
-    function copyAddr() {
-        const btn = document.getElementById('ip-btn');
-        navigator.clipboard.writeText('n1.pg19.su:25709').then(() => {
-            btn.textContent = 'IP скопирован';
-            setTimeout(() => {
-                btn.textContent = 'IP: n1.pg19.su:25709';
-            }, 2000);
-        });
-    }
+        // Контроль целостности отображения IP-адреса
+        function verifyIntegrity() {
+            const intelIp = document.getElementById("intel-ip");
+            if (intelIp && intelIp.textContent !== FULL_IP) {
+                intelIp.textContent = FULL_IP;
+            }
+        }
+        verifyIntegrity();
+        setInterval(verifyIntegrity, 3000);
 
-    (function initCountdown() {
+        // Новогодняя гирлянда
+        const garland = document.getElementById("garland");
+        if (garland) {
+            const count = Math.floor(window.innerWidth / 34);
+            for (let i = 0; i < count; i++) {
+                const b = document.createElement("div");
+                b.className = "bulb";
+                garland.appendChild(b);
+            }
+        }
+
+        // Копирование IP
+        const ipBtn = document.getElementById("ip-btn");
+        if (ipBtn) {
+            ipBtn.addEventListener("click", function () {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(FULL_IP).then(function () {
+                        ipBtn.textContent = "IP скопирован";
+                        setTimeout(function () {
+                            ipBtn.textContent = "IP: " + FULL_IP;
+                        }, 2000);
+                    });
+                }
+            });
+        }
+
+        // Обратный отсчёт до 26 декабря 2026, 12:00 МСК (09:00 UTC)
         const target = Date.UTC(2026, 11, 26, 9, 0, 0);
-        function update() {
-            const dEl = document.getElementById('cd-d');
+        function updateCountdown() {
+            const dEl = document.getElementById("cd-d");
             if (!dEl) return;
             const diff = Math.max(0, target - Date.now());
             const d = Math.floor(diff / 86400000);
             const h = Math.floor((diff / 3600000) % 24);
             const m = Math.floor((diff / 60000) % 60);
             const s = Math.floor((diff / 1000) % 60);
-            dEl.textContent = String(d).padStart(2, '0');
-            document.getElementById('cd-h').textContent = String(h).padStart(2, '0');
-            document.getElementById('cd-m').textContent = String(m).padStart(2, '0');
-            document.getElementById('cd-s').textContent = String(s).padStart(2, '0');
+            dEl.textContent = String(d).padStart(2, "0");
+            document.getElementById("cd-h").textContent = String(h).padStart(2, "0");
+            document.getElementById("cd-m").textContent = String(m).padStart(2, "0");
+            document.getElementById("cd-s").textContent = String(s).padStart(2, "0");
         }
-        update();
-        setInterval(update, 1000);
-    })();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
 
-    let snowEnabled = true;
-    function toggleSnow() {
-        snowEnabled = !snowEnabled;
-        const btn = document.getElementById('snow-btn');
-        const canvas = document.getElementById('snow-canvas');
-        btn.textContent = snowEnabled ? 'СНЕГ: ВКЛ' : 'СНЕГ: ВЫКЛ';
-        canvas.style.display = snowEnabled ? 'block' : 'none';
-    }
+        // Снег
+        let snowEnabled = true;
+        const snowBtn = document.getElementById("snow-btn");
+        const canvas = document.getElementById("snow-canvas");
+        if (snowBtn && canvas) {
+            snowBtn.addEventListener("click", function () {
+                snowEnabled = !snowEnabled;
+                snowBtn.textContent = snowEnabled ? "СНЕГ: ВКЛ" : "СНЕГ: ВЫКЛ";
+                canvas.style.display = snowEnabled ? "block" : "none";
+            });
 
-    (function initSnow() {
-        const canvas = document.getElementById('snow-canvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        let w = canvas.width = window.innerWidth;
-        let h = canvas.height = window.innerHeight;
+            const ctx = canvas.getContext("2d");
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
 
-        window.addEventListener('resize', () => {
-            w = canvas.width = window.innerWidth;
-            h = canvas.height = window.innerHeight;
-        });
+            window.addEventListener("resize", function () {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
 
-        const flakes = Array.from({ length: 65 }, () => ({
-            x: Math.random() * w,
-            y: Math.random() * h,
-            r: Math.random() * 2.2 + 0.8,
-            speedY: Math.random() * 0.75 + 0.35,
-            speedX: (Math.random() - 0.5) * 0.4,
-            alpha: Math.random() * 0.45 + 0.15
-        }));
+            const flakes = Array.from({ length: 65 }, function () {
+                return {
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 2.2 + 0.8,
+                    speedY: Math.random() * 0.75 + 0.35,
+                    speedX: (Math.random() - 0.5) * 0.4,
+                    alpha: Math.random() * 0.45 + 0.15
+                };
+            });
 
-        function draw() {
-            if (snowEnabled) {
-                ctx.clearRect(0, 0, w, h);
-                for (const f of flakes) {
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(218, 240, 255, ${f.alpha})`;
-                    ctx.fill();
+            function draw() {
+                if (snowEnabled && ctx) {
+                    ctx.clearRect(0, 0, w, h);
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fillStyle = "rgba(218, 240, 255, " + f.alpha + ")";
+                        ctx.fill();
 
-                    f.y += f.speedY;
-                    f.x += f.speedX;
-                    if (f.y > h) {
-                        f.y = -5;
-                        f.x = Math.random() * w;
+                        f.y += f.speedY;
+                        f.x += f.speedX;
+                        if (f.y > h) {
+                            f.y = -5;
+                            f.x = Math.random() * w;
+                        }
+                        if (f.x > w) f.x = 0;
+                        if (f.x < 0) f.x = w;
                     }
-                    if (f.x > w) f.x = 0;
-                    if (f.x < 0) f.x = w;
                 }
+                requestAnimationFrame(draw);
             }
-            requestAnimationFrame(draw);
+            draw();
         }
-        draw();
     })();
 </script>
 
