@@ -393,7 +393,7 @@
 
 <div class="topbar mono">
     <div>
-        <span class="status-live"><span class="status-dot"></span> ОТКРЫТИЕ — 26 ДЕКАБРЯ В 13:00 МСК</span>
+        <span class="status-live"><span class="status-dot"></span> ОТКРЫТИЕ — 27 ДЕКАБРЯ В 12:00 МСК</span>
         <button type="button" class="snow-toggle mono" id="snow-btn">СНЕГ: ВКЛ</button>
     </div>
     <div class="nav-links">
@@ -417,7 +417,7 @@
 
             <div class="countdown-box mono" id="countdown">
                 <div class="cd-unit"><span class="cd-num" id="cd-d">00</span><span class="cd-lbl">дней</span></div>
-                <div class="cd-unit"><span class="cd-num" id="cd-h">01</span><span class="cd-lbl">часов</span></div>
+                <div class="cd-unit"><span class="cd-num" id="cd-h">22</span><span class="cd-lbl">часов</span></div>
                 <div class="cd-unit"><span class="cd-num" id="cd-m">00</span><span class="cd-lbl">минут</span></div>
                 <div class="cd-unit"><span class="cd-num" id="cd-s">00</span><span class="cd-lbl">секунд</span></div>
             </div>
@@ -431,7 +431,7 @@
         <div class="intel-box mono">
             <div class="intel-header">
                 <span>ИНФОРМАЦИЯ</span>
-                <span>26.12 • 13:00 МСК</span>
+                <span>27.12 • 12:00 МСК</span>
             </div>
             <div class="intel-row">
                 <span>IP сервера</span>
@@ -638,8 +638,8 @@
             });
         }
 
-        // Обратный отсчёт до 26 декабря 2026, 13:00 МСК (10:00 UTC)
-        const target = Date.UTC(2026, 11, 26, 10, 0, 0);
+        // Обратный отсчёт до 27 декабря 2026, 12:00 МСК (09:00 UTC)
+        const target = Date.UTC(2026, 11, 27, 9, 0, 0);
         function updateCountdown() {
             const dEl = document.getElementById("cd-d");
             if (!dEl) return;
